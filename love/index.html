@@ -256,25 +256,35 @@
     opacity:1;transform:scale(1) translateY(0);
     transition:transform .35s ease,box-shadow .35s ease,opacity .4s ease,border-radius 6s ease-in-out;
   }
-  /* a drawing with real ink floats AS the ink — no themed shape, no filled
-     background, just the strokes with a soft shadow for presence. This
-     overrides every theme's shape system below: the point is that whatever
-     the person actually drew (inside or past any shape guide they used)
-     is what shows, regardless of which design theme is active. */
-  .card.freeform{
-    background:transparent !important;border:none !important;box-shadow:none !important;
-    border-radius:0 !important;overflow:visible;aspect-ratio:4/5;height:auto;
-    transition:transform .35s ease,opacity .4s ease;
+  /* a drawing with real ink is a fixed, filled shape (ornament/cane/sock/
+     etc, same silhouettes as any other card) with the person's own ink
+     drawn ON and AROUND it — a base object to decorate, not something to
+     trace. Two layers: .shapefill (clipped to the chosen silhouette,
+     solid colour) and .ink (NOT clipped — it only ever stays inside the
+     card's own square because overflow:hidden on .card bounds it, same as
+     every other card), so decoration can spill into the square's corners
+     around the shape. clip-path:none here with !important beats every
+     theme's own (non-important) card-level clip-path below, since the
+     shape belongs on .shapefill now, not on .card itself. */
+  .card.drawn-shape{
+    clip-path:none !important;background:transparent !important;border:none !important;
+    box-shadow:none !important;border-radius:0 !important;overflow:hidden;
+    height:var(--w,150px) !important;
   }
-  .card.freeform::before,.card.freeform::after{display:none !important}
-  .card.freeform .ink{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-  .card.freeform .ink svg{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.28))}
-  .card.freeform .seedmark{
-    position:absolute;top:2%;right:2%;font-family:"IBM Plex Mono",monospace;font-size:8px;
-    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+  .card.drawn-shape .shapefill{position:absolute;inset:0;width:100%;height:100%;background:var(--bg)}
+  .card.drawn-shape.xshape-ornament .shapefill{clip-path:url(#ornamentClip)}
+  .card.drawn-shape.xshape-cane .shapefill{clip-path:url(#xmasCaneClip)}
+  .card.drawn-shape.xshape-sock .shapefill{clip-path:url(#xmasSockClip)}
+  .card.drawn-shape.xshape-tree .shapefill{clip-path:url(#xmasTreeClip)}
+  .card.drawn-shape.xshape-snowman .shapefill{clip-path:url(#xmasSnowmanClip)}
+  .card.drawn-shape.xshape-face .shapefill{clip-path:url(#xmasFaceClip)}
+  .card.drawn-shape.xshape-gift .shapefill{clip-path:url(#xmasGiftClip)}
+  .card.drawn-shape .ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .card.drawn-shape .ink svg{width:100%;height:100%;display:block}
+  .card.drawn-shape .seedmark{
+    position:absolute;top:4%;right:4%;z-index:2;font-family:"IBM Plex Mono",monospace;font-size:8px;
+    letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);
   }
-  .bubble:hover .card.freeform{transform:scale(1.06)}
-  .bubble.dragging .card.freeform{transform:scale(1.1)}
   /* a new post arrives oversized at the dead center, then wobbles down to its
      normal size like jelly settling. Driven entirely from JS via the Web
      Animations API (cardEl.animate(), see addToCanvas) rather than a CSS
@@ -714,15 +724,20 @@
   }
   .draw-canvas-wrap{position:relative;display:inline-block}
   #drawCanvas{
-    width:min(78vw,340px);aspect-ratio:4/5;border-radius:18px;border:1px solid var(--line);
-    background:var(--panel-2);box-shadow:var(--shadow);touch-action:none;cursor:crosshair;
-    display:block;
+    width:min(78vw,340px);aspect-ratio:1/1;border-radius:18px;
+    background:transparent;touch-action:none;cursor:crosshair;
+    display:block;position:relative;z-index:1;
   }
-  /* a loose outline of the picked #shapeChips shape, shown OVER the canvas
-     so it's visible while drawing but never blocks or clips a stroke —
-     decorate inside or past it, whatever actually gets drawn is what floats
-     later (see .card.freeform) */
-  .draw-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  /* the chosen #shapeChips shape as a filled, coloured backdrop BEHIND the
+     (transparent) canvas — the person decorates ON and AROUND this fixed
+     shape, rather than tracing it from scratch. Square to match the square
+     xshape clip-paths (see .card.drawn-shape below) exactly, no stretch. */
+  .draw-shapefill{
+    position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+    border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);
+    background:var(--panel-2);overflow:hidden;
+  }
+  .draw-shapefill .shape-inner{position:absolute;inset:0;width:100%;height:100%}
   .draw-tools{flex:none;padding:14px clamp(16px,3vw,32px) 26px;display:flex;flex-direction:column;gap:14px}
   .draw-row2{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .swatches{display:flex;gap:9px}
@@ -996,22 +1011,15 @@
     .boat{animation:none !important}
   }
 
-  /* every themed shape system (star/lantern/heart/ornament) needs to get
-     out of the way for a freeform drawing card — same reasoning as the
-     base .card.freeform rule above, just re-asserted against each theme's
-     higher-specificity html[data-theme=...] .card selectors */
-  html[data-theme="night"] .card.freeform,
-  html[data-theme="lantern"] .card.freeform,
-  html[data-theme="bubble"] .card.freeform,
-  html[data-theme="xmas"] .card.freeform{
-    clip-path:none !important;animation:none !important;height:auto !important;
-    border-radius:0 !important;box-shadow:none !important;background:transparent !important;border:none !important;
-  }
-  html[data-theme="night"] .bubble:hover .card.freeform,html[data-theme="night"] .bubble.dragging .card.freeform,
-  html[data-theme="lantern"] .bubble:hover .card.freeform,html[data-theme="lantern"] .bubble.dragging .card.freeform,
-  html[data-theme="bubble"] .bubble:hover .card.freeform,html[data-theme="bubble"] .bubble.dragging .card.freeform,
-  html[data-theme="xmas"] .bubble:hover .card.freeform,html[data-theme="xmas"] .bubble.dragging .card.freeform{
-    filter:drop-shadow(0 16px 30px rgba(0,0,0,.4)) !important;
+  /* a nicer glow on hover/drag for a drawn-shape card, same idea as every
+     other theme's hover treatment (the base .card.drawn-shape rule already
+     took care of getting each theme's own clip-path/background/border out
+     of the way, with !important, so no reset is needed here — just the cue) */
+  html[data-theme="night"] .bubble:hover .card.drawn-shape,html[data-theme="night"] .bubble.dragging .card.drawn-shape,
+  html[data-theme="lantern"] .bubble:hover .card.drawn-shape,html[data-theme="lantern"] .bubble.dragging .card.drawn-shape,
+  html[data-theme="bubble"] .bubble:hover .card.drawn-shape,html[data-theme="bubble"] .bubble.dragging .card.drawn-shape,
+  html[data-theme="xmas"] .bubble:hover .card.drawn-shape,html[data-theme="xmas"] .bubble.dragging .card.drawn-shape{
+    filter:brightness(1.12) !important;
   }
 
   /* ---------- mobile performance ----------
@@ -1047,10 +1055,6 @@
        continuous per-frame repaint multiplied by however many cards are on
        screen — keep the organic blob shape, just stop it drifting */
     .card{ transition:transform .35s ease,box-shadow .35s ease,opacity .4s ease !important; }
-    html[data-theme="night"] .card.freeform,html[data-theme="lantern"] .card.freeform,
-    html[data-theme="bubble"] .card.freeform,html[data-theme="xmas"] .card.freeform{
-      filter:drop-shadow(0 12px 22px rgba(0,0,0,.35)) !important;
-    }
   }
 </style>
 
@@ -1260,10 +1264,10 @@
   </div>
   <div class="draw-stage">
     <div class="draw-canvas-wrap">
+      <div class="draw-shapefill">
+        <div class="shape-inner" id="drawShapeFill"></div>
+      </div>
       <canvas id="drawCanvas"></canvas>
-      <svg id="drawGuide" class="draw-guide" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-        <path d="" fill="none" stroke="rgba(62,37,23,.32)" stroke-width="0.007" stroke-dasharray="0.018 0.014"/>
-      </svg>
     </div>
   </div>
   <div class="draw-tools">
@@ -1641,20 +1645,27 @@
     card.classList.add('star-v'+(1+Math.floor(Math.random()*3))); // which sparkle silhouette, for the 밤하늘 theme
     card.classList.add('xmas-c'+(1+Math.floor(Math.random()*4))); // which of the 4 bold colours, for 크리스마스
 
-    // a drawing with real stroke data floats as the ink itself — no shape
-    // clip, no background fill, so whatever was decorated inside AND
-    // outside the draw-pad's guide (see applyDrawShapeMask) is exactly
-    // what shows here. Everything else (text/photo/video) keeps the
-    // themed shape system (ornament/star/heart/etc via .xshape-*).
-    var isFreeform = it.type==='drawing' && it.strokes && it.strokes.length>0;
-    if(isFreeform){
-      card.classList.add('freeform');
+    // a drawing with real stroke data is a fixed, filled shape (the SAME
+    // ornament/cane/sock/etc silhouette as any other card) with the
+    // person's own ink drawn ON and AROUND it — the shape is a base to
+    // decorate, not something to trace, so the ink layer is NOT clipped to
+    // the silhouette the way .shapefill is; only .shapefill gets the
+    // clip-path, so decoration can spill into the square's corners around
+    // the shape (see .card.drawn-shape below). Everything else (text/photo/
+    // video) keeps using .ph for its themed shape system unchanged.
+    var isDrawn = it.type==='drawing' && it.strokes && it.strokes.length>0;
+    var shapeName = XMAS_SHAPES.indexOf(it.shape)>=0 ? it.shape : 'ornament';
+    card.classList.add('xshape-'+shapeName); // which ornament silhouette, for 크리스마스 (and, for drawings, universally)
+    if(isDrawn){
+      card.classList.add('drawn-shape');
+      var shapefill=document.createElement('div'); shapefill.className='shapefill';
+      shapefill.style.setProperty('--bg', it.bg||GRADS[0]);
+      card.appendChild(shapefill);
       var ink=document.createElement('div'); ink.className='ink';
       ink.innerHTML=buildDrawingSVG(it);
       card.appendChild(ink);
       if(it.seed){ var sm2=document.createElement('span'); sm2.className='seedmark'; sm2.textContent='예시'; card.appendChild(sm2); }
     } else {
-      card.classList.add('xshape-'+(XMAS_SHAPES.indexOf(it.shape)>=0 ? it.shape : 'ornament')); // which ornament silhouette, for 크리스마스
       var ph=document.createElement('div'); ph.className='ph';
       ph.style.setProperty('--bg', it.bg||GRADS[0]);
       if(it.url){
@@ -1916,7 +1927,7 @@
       }, perChar);
     } else if(it.type==='drawing' && it.strokes && it.strokes.length){
       // the ink is already showing — bubbleNode put it there at creation
-      // (.card.freeform/.ink) and it self-plays its own stroke-reveal via
+      // (.card.drawn-shape/.ink) and it self-plays its own stroke-reveal via
       // the .strokeline CSS animation the instant it enters the DOM. Just
       // hold the enlarged view for as long as that take.
       var replayMs=drawingReplayMs(it);
@@ -2069,12 +2080,18 @@
   // ---------- drawing replay (shared by lightbox + story) ----------
   // strokes are stored compact: "color|width|x1,y1 x2,y2 ..." with x/y as 0..1 fractions
   function buildDrawingSVG(it){
+    // legacy drawings were recorded against a 4:5 canvas (viewBox 100x125);
+    // drawings made with a chosen #shapeChips shape are recorded against a
+    // SQUARE canvas instead (viewBox 100x100), to match the square xshape
+    // clip-paths — it.strokeSquare marks which one a given item used, so
+    // old strokes keep rendering at their original (correct) proportions
+    var vbH = it.strokeSquare ? 100 : 125;
     var raw=it.strokes||[], parsed=[], total=0;
     raw.forEach(function(s){
       var parts=String(s).split('|'); if(parts.length<3) return;
       var color=parts[0], widthFrac=parseFloat(parts[1])||0.012;
       var pts=parts[2].split(' ').filter(Boolean).map(function(pr){
-        var xy=pr.split(','); return [parseFloat(xy[0])*100, parseFloat(xy[1])*125];
+        var xy=pr.split(','); return [parseFloat(xy[0])*100, parseFloat(xy[1])*vbH];
       });
       if(pts.length<2) return;
       total+=pts.length;
@@ -2083,7 +2100,7 @@
     if(parsed.length===0){
       return it.url ? '<img src="'+esc(it.url)+'" alt="" style="width:100%;height:100%;object-fit:cover">' : '';
     }
-    var budget=2200, acc=0, svg='<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid meet">';
+    var budget=2200, acc=0, svg='<svg viewBox="0 0 100 '+vbH+'" preserveAspectRatio="xMidYMid meet">';
     parsed.forEach(function(s){
       var share=s.pts.length/Math.max(1,total);
       var dur=Math.max(160, Math.round(share*budget));
@@ -2326,29 +2343,30 @@
   document.getElementById('drawClear').addEventListener('click', function(){ strokesRaw=[]; redrawCanvas(); });
   document.getElementById('drawCancel').addEventListener('click', closeDrawPad);
 
-  // the draw pad shows the currently-picked #shapeChips shape as a loose
-  // GUIDE drawn over the canvas (not a clip) — decorate inside it, spill
-  // outside it, whatever. The card that actually floats later is shaped by
-  // the ink itself (.card.freeform in bubbleNode), not by this outline, so
-  // nothing here needs to constrain what gets drawn or recorded.
-  var XMAS_SHAPE_PATHS = {
-    ornament: "M0.46,0 L0.54,0 L0.54,0.06 C0.6,0.07 0.63,0.09 0.63,0.12 C0.63,0.16 0.58,0.19 0.5,0.19 C0.42,0.19 0.37,0.16 0.37,0.12 C0.37,0.09 0.4,0.07 0.46,0.06 Z M0.5,0.17 C0.721,0.17 0.9,0.355 0.9,0.58 C0.9,0.805 0.721,0.99 0.5,0.99 C0.279,0.99 0.1,0.805 0.1,0.58 C0.1,0.355 0.279,0.17 0.5,0.17 Z",
-    cane: "M0.38,1 L0.38,0.42 L0.58,0.42 L0.58,1 Z M0.58,0.08 C0.70,0.08 0.80,0.18 0.80,0.30 C0.80,0.42 0.70,0.52 0.58,0.52 C0.46,0.52 0.36,0.42 0.36,0.30 C0.36,0.18 0.46,0.08 0.58,0.08 Z",
-    sock: "M0.36,0.04 L0.58,0.04 L0.58,0.42 C0.58,0.48 0.64,0.50 0.70,0.50 L0.82,0.50 C0.90,0.50 0.92,0.58 0.92,0.64 L0.92,0.72 C0.92,0.84 0.82,0.90 0.68,0.90 L0.46,0.90 C0.36,0.90 0.32,0.82 0.32,0.72 L0.32,0.14 C0.32,0.08 0.34,0.04 0.36,0.04 Z",
-    tree: "M0.5,0.08 L0.68,0.35 L0.32,0.35 Z M0.5,0.32 L0.78,0.60 L0.22,0.60 Z M0.5,0.55 L0.90,0.86 L0.10,0.86 Z M0.44,0.86 L0.56,0.86 L0.56,0.98 L0.44,0.98 Z",
-    snowman: "M0.5,0.56 C0.6215,0.56 0.72,0.6585 0.72,0.78 C0.72,0.9015 0.6215,1.0 0.5,1.0 C0.3785,1.0 0.28,0.9015 0.28,0.78 C0.28,0.6585 0.3785,0.56 0.5,0.56 Z M0.5,0.29 C0.594,0.29 0.67,0.366 0.67,0.46 C0.67,0.554 0.594,0.63 0.5,0.63 C0.406,0.63 0.33,0.554 0.33,0.46 C0.33,0.366 0.406,0.29 0.5,0.29 Z M0.5,0.07 C0.572,0.07 0.63,0.128 0.63,0.20 C0.63,0.272 0.572,0.33 0.5,0.33 C0.428,0.33 0.37,0.272 0.37,0.20 C0.37,0.128 0.428,0.07 0.5,0.07 Z",
-    face: "M0.24,0.08 L0.76,0.08 C0.85,0.08 0.92,0.15 0.92,0.24 L0.92,0.76 C0.92,0.85 0.85,0.92 0.76,0.92 L0.24,0.92 C0.15,0.92 0.08,0.85 0.08,0.76 L0.08,0.24 C0.08,0.15 0.15,0.08 0.24,0.08 Z",
-    gift: "M0.14,0.06 L0.86,0.06 C0.906,0.06 0.94,0.094 0.94,0.14 L0.94,0.86 C0.94,0.906 0.906,0.94 0.86,0.94 L0.14,0.94 C0.094,0.94 0.06,0.906 0.06,0.86 L0.06,0.14 C0.06,0.094 0.094,0.06 0.14,0.06 Z"
+  // the draw pad shows the currently-picked #shapeChips shape as a FILLED,
+  // coloured backdrop sitting behind the (transparent) canvas — a fixed
+  // base object to decorate on and around, not something to trace from
+  // scratch. The canvas itself is never clipped, so strokes drawn past the
+  // shape's edge (into the surrounding square) are kept — see .card.drawn-shape
+  // in bubbleNode for how the final card composites the same two layers.
+  var curDrawBg = GRADS[0];
+  // same shape ids as the ornament/cane/sock/... clipPath defs already in
+  // the page's hidden <svg> defs — reused here as url(#id) clip-paths on a
+  // plain div instead of duplicating any path data
+  var XMAS_SHAPE_CLIP = {
+    ornament:'url(#ornamentClip)', cane:'url(#xmasCaneClip)', sock:'url(#xmasSockClip)',
+    tree:'url(#xmasTreeClip)', snowman:'url(#xmasSnowmanClip)', face:'url(#xmasFaceClip)', gift:'url(#xmasGiftClip)'
   };
   function applyDrawShapeMask(){
-    var guide=document.getElementById('drawGuide');
-    if(!guide) return;
-    var p=guide.querySelector('path');
-    if(p) p.setAttribute('d', XMAS_SHAPE_PATHS[curShape] || XMAS_SHAPE_PATHS.ornament);
+    var fill=document.getElementById('drawShapeFill');
+    if(!fill) return;
+    fill.style.clipPath = XMAS_SHAPE_CLIP[curShape] || XMAS_SHAPE_CLIP.ornament;
+    fill.style.background = curDrawBg;
   }
 
   function openDrawPad(){
     drawScreen.classList.add('show');
+    curDrawBg = GRADS[Math.floor(Math.random()*GRADS.length)]; // picked fresh each time, carried through to the submitted doc so what she drew on matches what's submitted
     applyDrawShapeMask();
     requestAnimationFrame(function(){ setupDrawCanvas(); });
   }
@@ -2407,7 +2425,11 @@
           approved:true, seed:false, createdAt:new Date().toISOString(),
           authorId: viewerId || null
         };
-        if(curType==='drawing' && curDrawStrokes) doc.strokes = curDrawStrokes;
+        if(curType==='drawing' && curDrawStrokes){
+          doc.strokes = curDrawStrokes;
+          doc.strokeSquare = true; // recorded against the square #drawCanvas — see buildDrawingSVG
+          doc.bg = curDrawBg; // the shape backdrop colour shown while drawing, carried through so the final card matches
+        }
         await db.collection('submissions').add(doc);
         showToast('고마워요. 지금 바로 함께 떠올라요 ♡');
         capInput.value=''; curFile=null; fileInput.value=''; uploadLabel.textContent='파일 선택…'; uploadLabel.classList.remove('has');
