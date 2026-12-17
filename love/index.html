@@ -1143,14 +1143,12 @@
 <div class="sheet-veil" id="sheetVeil">
   <form class="sheet" id="sheetForm">
     <h3>마음 하나를 띄워주세요</h3>
-    <p class="lede">사진, 영상, 낙서, 혹은 짧은 글귀로 — 당신의 사랑을 공간에 남겨주세요. 바로 전시 공간에 함께 떠오릅니다.</p>
+    <p class="lede">낙서나 짧은 글귀로 — 당신의 사랑을 공간에 남겨주세요. 바로 전시 공간에 함께 떠오릅니다. (사진·영상은 곧 열릴 예정이에요)</p>
 
     <div class="field">
       <label>형식</label>
       <div class="chips" id="typeChips">
-        <button type="button" class="chip on" data-type="photo">사진</button>
-        <button type="button" class="chip" data-type="video">영상</button>
-        <button type="button" class="chip" data-type="drawing">낙서</button>
+        <button type="button" class="chip on" data-type="drawing">낙서</button>
         <button type="button" class="chip" data-type="text">글귀만</button>
       </div>
     </div>
@@ -1168,7 +1166,7 @@
       </div>
     </div>
 
-    <div class="field" id="fileField">
+    <div class="field" id="fileField" style="display:none">
       <label>파일</label>
       <div class="upload-row">
         <label class="upload-btn" id="uploadLabel" for="fileInput">파일 선택…</label>
@@ -1176,7 +1174,7 @@
       </div>
     </div>
 
-    <div class="field" id="drawField" style="display:none">
+    <div class="field" id="drawField">
       <label>낙서</label>
       <div class="draw-row" id="drawRow">
         <button type="button" class="upload-btn" id="openDrawPad">화면에 그리기…</button>
@@ -2126,7 +2124,7 @@
   var fileField=document.getElementById('fileField'), fileInput=document.getElementById('fileInput'), uploadLabel=document.getElementById('uploadLabel');
   var drawField=document.getElementById('drawField'), drawRow=document.getElementById('drawRow');
   var capInput=document.getElementById('capInput'), capLabel=document.getElementById('capLabel'), submitBtn=document.getElementById('submitBtn'), toast=document.getElementById('toast');
-  var curType='photo', curRel='가족', curShape='ornament', curFile=null, curDrawStrokes=null;
+  var curType='drawing', curRel='가족', curShape='ornament', curFile=null, curDrawStrokes=null;
 
   function resetDrawPreview(){
     drawRow.innerHTML = '<button type="button" class="upload-btn" id="openDrawPad">화면에 그리기…</button>';
@@ -2302,7 +2300,13 @@
           throw {code:'unavailable'};
         }
         var assetId=null, url=null;
-        if(curFile && curType!=='text'){
+        // drawings don't need Storage at all — the stroke data (below) is
+        // enough to render them everywhere (card thumbnail, lightbox, story,
+        // the arrival "how it was drawn" reveal) via buildDrawingSVG(); only
+        // an actual photo/video file needs an upload, and Storage isn't on
+        // for this project yet, so curType can only be 'text' or 'drawing'
+        // right now — see #typeChips
+        if(curFile && curType!=='text' && curType!=='drawing'){
           if(!assets) throw {code:'unavailable'};
           var up = await assets.upload(curFile);
           assetId = up.id; url = up.url;
