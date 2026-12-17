@@ -1,0 +1,2560 @@
+<title>그럼에도 불구하고, [ ]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,300;1,9..144,500&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- This is the PUBLIC (GitHub Pages) build — real audience participation,
+     no Claude login needed. Data layer is Firebase (Firestore + Storage)
+     instead of the Claude db/assets capabilities the artifact preview uses.
+     Everything else (themes, shapes, arrival animation, admin PIN, drawing
+     pad, story mode) is identical to that version. -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<script>
+  var firebaseConfig = {
+    apiKey: "AIzaSyC4YxCU51rdoQb5MB-4DUZ04sYSXlkD4kM",
+    authDomain: "hwimin-love-site.firebaseapp.com",
+    projectId: "hwimin-love-site",
+    storageBucket: "hwimin-love-site.firebasestorage.app",
+    messagingSenderId: "562566446040",
+    appId: "1:562566446040:web:f98edba8f45ebe54c710ad"
+  };
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+<style>
+  :root{
+    /* warm gallery-wall palette: paper, not void — the whole point is to feel lit, not lit-from-behind */
+    --paper:#FBF3E5;--panel:#FFFBF4;--panel-2:#F4E7D0;
+    --ink:#3E2517;--ink-soft:#8C7055;--line:#E8D7B9;
+    --bleed:#D1572E;--bleed-deep:#AC4321;--rose:#ECA98C;--rose-deep:#B8573A;
+    --amber:#DD9F3C;--ember:#CE7638;--on-accent:#2B1206;
+    --fill:rgba(62,37,23,.05);--fill-strong:rgba(62,37,23,.09);
+    --on-grad:#FBF3E5; /* light text for quote cards sitting on a painted GRADS swatch, not the page */
+    --shadow:0 26px 58px -30px rgba(96,52,24,.3);
+    --glow:0 0 0 1px rgba(209,87,46,.18);
+
+    /* one type scale, used everywhere instead of one-off px values */
+    --fs-2xs:9.5px;--fs-xs:10.5px;--fs-sm:12px;--fs-base:13px;
+    --fs-md:15px;--fs-lg:18px;--fs-xl:22px;--fs-2xl:30px;
+
+    --page-bg:var(--paper);
+  }
+
+  /* ---------- theme: 밤하늘 (night sky) — every post becomes a point of light ---------- */
+  html[data-theme="night"]{
+    --paper:#0B1026;--panel:#15213F;--panel-2:#1C2A4A;
+    --ink:#E8EDFB;--ink-soft:#8FA3C9;--line:#2B3B61;
+    --bleed:#7FA8E8;--bleed-deep:#5C84C9;--rose:#C9D9F7;--rose-deep:#9FC1EE;
+    --amber:#FFE9A8;--ember:#CFE0FF;--on-accent:#0B1026;
+    --fill:rgba(232,237,251,.06);--fill-strong:rgba(232,237,251,.1);
+    --on-grad:#EAF1FF;
+    --shadow:0 0 26px 2px rgba(170,200,255,.3);
+    --glow:0 0 0 1px rgba(201,217,247,.3);
+    --page-bg:linear-gradient(180deg,#0B1026 0%,#16244A 55%,#1C3A5E 100%);
+  }
+  /* ---------- theme: 풍등 (sky lantern) — a dusk river, wishes drifting up ---------- */
+  html[data-theme="lantern"]{
+    --paper:#26101C;--panel:#3A1A16;--panel-2:#4A2414;
+    --ink:#FBE6C8;--ink-soft:#C9916B;--line:#5A2E1C;
+    --bleed:#F2A34E;--bleed-deep:#D1792E;--rose:#F6C27C;--rose-deep:#E08A3E;
+    --amber:#FFD79A;--ember:#F2914E;--on-accent:#2B1206;
+    --fill:rgba(251,230,200,.07);--fill-strong:rgba(251,230,200,.11);
+    --on-grad:#FFF2DD;
+    --shadow:0 0 32px 4px rgba(242,163,78,.32);
+    --glow:0 0 0 1px rgba(246,194,124,.3);
+    --page-bg:linear-gradient(180deg,#1C0E14 0%,#3A1A1E 55%,#5C2A1A 100%);
+  }
+  /* ---------- theme: 비눗방울 (soap bubble) — a dark aurora-lit sky, every
+     post drifting as a glassy, iridescent heart ---------- */
+  html[data-theme="bubble"]{
+    --paper:#070C18;--panel:#101A2E;--panel-2:#16223A;
+    --ink:#EAF6FF;--ink-soft:#8FB0C9;--line:#2A3C58;
+    --bleed:#7FE8C8;--bleed-deep:#4FC9A8;--rose:#C9A8EC;--rose-deep:#B084E0;
+    --amber:#FFD6EC;--ember:#9FE8D8;--on-accent:#06231C;
+    --fill:rgba(234,246,255,.06);--fill-strong:rgba(234,246,255,.1);
+    --on-grad:#FBF3E5;
+    --shadow:0 0 30px 2px rgba(130,200,255,.28);
+    --glow:0 0 0 1px rgba(170,220,255,.3);
+    --page-bg:linear-gradient(180deg,#060A16 0%,#0A1428 55%,#0C1C30 100%);
+  }
+  /* ---------- theme: 크리스마스 — a dark gallery-wall-at-night backdrop
+     (like the reference: a media wall people's own hand-drawn Christmas
+     doodles get projected onto), every post a hanging ornament bauble ---------- */
+  html[data-theme="xmas"]{
+    --paper:#000000;--panel:#121212;--panel-2:#1A1A1A;
+    --ink:#F6F6F3;--ink-soft:#A7A7A2;--line:#2A2A28;
+    --bleed:#E8362B;--bleed-deep:#B81F17;--rose:#4F9C5A;--rose-deep:#2F7D3E;
+    --amber:#E8C229;--ember:#E8362B;--on-accent:#1A0A06;
+    --fill:rgba(246,246,243,.05);--fill-strong:rgba(246,246,243,.09);
+    --on-grad:#FBF3E5;
+    --shadow:0 20px 46px -26px rgba(0,0,0,.7);
+    --glow:0 0 0 1px rgba(232,194,41,.3);
+    --page-bg:#000000;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--page-bg);color:var(--ink);
+    font-family:"IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+    font-weight:300;line-height:1.7;overflow:hidden;font-size:var(--fs-base);
+    -webkit-font-smoothing:antialiased;
+    transition:background 1s ease;
+  }
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  ::selection{background:var(--bleed);color:#fff}
+
+  /* paper grain — multiply, so it reads as texture on the page, not haze over it */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  html[data-theme="night"] body::before,html[data-theme="lantern"] body::before,html[data-theme="bubble"] body::before,html[data-theme="xmas"] body::before{mix-blend-mode:overlay;opacity:.06}
+  .vignette{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(58% 46% at 50% 38%,rgba(255,250,240,.5),transparent 70%),
+      radial-gradient(130% 95% at 50% 40%,transparent 48%,rgba(120,68,32,.12) 100%);
+    animation:breathe 9s ease-in-out infinite;
+  }
+  html[data-theme="night"] .vignette{
+    background:
+      radial-gradient(55% 40% at 50% 15%,rgba(255,255,255,.07),transparent 70%),
+      radial-gradient(140% 100% at 50% 105%,rgba(6,10,24,.55),transparent 60%);
+  }
+  html[data-theme="lantern"] .vignette{
+    background:
+      radial-gradient(60% 45% at 50% 92%,rgba(255,180,90,.16),transparent 70%),
+      radial-gradient(140% 100% at 50% -10%,rgba(18,8,12,.5),transparent 60%);
+  }
+  html[data-theme="bubble"] .vignette{
+    background:
+      radial-gradient(55% 40% at 50% 12%,rgba(255,255,255,.05),transparent 70%),
+      radial-gradient(140% 100% at 50% 108%,rgba(3,6,16,.55),transparent 60%);
+  }
+  html[data-theme="xmas"] .vignette{
+    background:
+      radial-gradient(55% 42% at 50% 10%,rgba(232,199,122,.1),transparent 70%),
+      radial-gradient(140% 100% at 50% 106%,rgba(4,8,6,.55),transparent 60%);
+  }
+  html[data-theme="night"] #glowfield,html[data-theme="lantern"] #glowfield,html[data-theme="bubble"] #glowfield,html[data-theme="xmas"] #glowfield{mix-blend-mode:screen}
+
+  /* ---------- aurora: drifting bands of colour behind everything, only
+     for the 비눗방울 theme — a handful of large blurred radial blobs in
+     aurora colours, slowly panning/rotating over the dark page-bg ---------- */
+  .aurora{
+    position:fixed;inset:0;z-index:0;pointer-events:none;display:none;
+    background:
+      radial-gradient(75% 65% at 15% 10%,rgba(110,255,190,.45),transparent 68%),
+      radial-gradient(70% 60% at 85% 0%,rgba(150,130,255,.4),transparent 68%),
+      radial-gradient(80% 70% at 50% 100%,rgba(255,120,200,.3),transparent 70%),
+      radial-gradient(75% 65% at 100% 60%,rgba(90,200,255,.38),transparent 68%),
+      radial-gradient(70% 60% at 0% 65%,rgba(130,255,210,.3),transparent 68%);
+    filter:blur(50px) saturate(1.4);
+    mix-blend-mode:screen;
+    animation:auroraDrift 24s ease-in-out infinite alternate;
+  }
+  html[data-theme="bubble"] .aurora{display:block}
+  @keyframes auroraDrift{
+    0%{ transform:translate3d(-3%,-2%,0) scale(1.06) rotate(0deg) }
+    50%{ transform:translate3d(3%,2%,0) scale(1.14) rotate(2deg) }
+    100%{ transform:translate3d(-2%,3%,0) scale(1.08) rotate(-2deg) }
+  }
+  @media (prefers-reduced-motion:reduce){ .aurora{animation:none} }
+  @keyframes breathe{
+    0%,100%{opacity:1}
+    50%{opacity:.78}
+  }
+  @media (prefers-reduced-motion:reduce){ .vignette{animation:none} }
+  #glowfield{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply}
+
+  /* ---------- top bar ---------- */
+  .bar{
+    position:fixed;top:0;left:0;right:0;z-index:40;
+    display:flex;align-items:center;gap:16px;
+    padding:16px clamp(16px,3vw,32px);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 92%,transparent),transparent);
+  }
+  .bar .brand{display:flex;flex-direction:column;gap:2px;margin-right:auto;min-width:0}
+  .bar .brand .ti{
+    font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:var(--fs-xl);letter-spacing:.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .bar .brand .ti .blank{color:var(--bleed);text-shadow:0 0 16px rgba(209,87,46,.3);transition:opacity .26s ease,text-shadow .26s ease}
+  .bar .brand .sub{
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-2xs);letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .seg{
+    display:flex;background:var(--fill);border:1px solid var(--line);
+    border-radius:999px;padding:3px;gap:2px;
+  }
+  .seg button{
+    appearance:none;border:0;background:transparent;color:var(--ink-soft);
+    font-size:var(--fs-sm);letter-spacing:.03em;padding:7px 15px;border-radius:999px;
+    transition:background .25s,color .25s;
+  }
+  .seg button.on{background:var(--bleed);color:var(--on-accent);font-weight:500}
+  .cta{
+    appearance:none;border:1px solid var(--rose-deep);background:transparent;color:var(--rose-deep);
+    font-size:var(--fs-sm);letter-spacing:.04em;padding:9px 18px;border-radius:999px;
+    display:flex;align-items:center;gap:7px;transition:background .25s,color .25s;white-space:nowrap;
+  }
+  .cta:hover{background:var(--rose-deep);color:#fff}
+  .cta .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+  /* ---------- canvas (floating) ---------- */
+  .stage{position:fixed;inset:0;z-index:5}
+  .canvas{position:absolute;inset:0;overflow:hidden}
+  .empty-hint{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:0 24px;pointer-events:none;
+  }
+  .empty-hint[hidden]{display:none} /* a class's display wins over the hidden attribute otherwise */
+  .empty-hint p{
+    font-family:"Nanum Myeongjo",serif;font-size:clamp(18px,3vw,26px);color:var(--ink-soft);
+    max-width:20ch;line-height:1.6;
+  }
+
+  /* a fixed, always-present QR code at dead center so anyone looking at the
+     gallery screen can scan in and submit their own — sits as the FIRST
+     child of #canvas (no z-index of its own) so later-appended floating
+     cards naturally paint over it when they happen to drift past, the way
+     a signpost would sit behind people milling in front of it */
+  .qr-panel{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:14px 16px 12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:20px;box-shadow:var(--shadow);pointer-events:none;
+  }
+  .qr-box{width:104px;height:104px;background:#fff;border-radius:8px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center}
+  .qr-box img,.qr-box canvas{display:block;width:100%;height:100%}
+  .qr-panel span{
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-2xs);letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft);text-align:center;line-height:1.5;
+  }
+
+  /* a blinking caret for the "typing it out" reveal on a freshly-arrived text card */
+  .typecursor{display:inline-block;margin-left:2px;animation:caretBlink .9s steps(1) infinite}
+  @keyframes caretBlink{ 50%{opacity:0} }
+
+  .bubble{
+    position:absolute;transform:translate(-50%,-50%);
+    cursor:grab;will-change:left,top,transform;touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .bubble.dragging{ cursor:grabbing;z-index:30; }
+
+  .card{
+    width:var(--w,150px);
+    border-radius:42% 58% 61% 39% / 48% 44% 56% 52%; /* soft, cloud-like — never a hard rectangle */
+    overflow:hidden;position:relative;
+    background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);
+    opacity:1;transform:scale(1) translateY(0);
+    transition:transform .35s ease,box-shadow .35s ease,opacity .4s ease,border-radius 6s ease-in-out;
+  }
+  /* a new post arrives oversized at the dead center, then wobbles down to its
+     normal size like jelly settling. Driven entirely from JS via the Web
+     Animations API (cardEl.animate(), see addToCanvas) rather than a CSS
+     @keyframes rule — the peak height depends on a per-card runtime number
+     (how much bigger than the current largest card this one needs to get),
+     and animating that through calc(var(--x)) inside @keyframes turned out to
+     silently freeze the whole animation on its first frame in testing (the
+     custom-property lookup never advanced past 0%). Computing each frame's
+     scale as a plain JS number and feeding it straight to .animate() sidesteps
+     that entirely. This class only exists so other rules can target
+     "currently arriving" if needed; it carries no animation of its own. */
+  .card.enter{ transform-origin:50% 55%; }
+  .bubble:hover .card{transform:scale(1.045);box-shadow:0 32px 70px -28px rgba(96,52,24,.4),var(--glow)}
+  .bubble.dragging .card{
+    transform:scale(1.07);box-shadow:0 38px 90px -26px rgba(96,52,24,.46),var(--glow);transition:none;
+  }
+  /* "someone new just arrived nearby" cue on neighbors — glow only, no
+     scale/squash. Only the arriving card itself jellies; everything already
+     settled just drifts toward it (see focusNeighborsOn) and catches a brief
+     highlight, it doesn't bounce along too. */
+  .card.notice{ animation:noticepulse .7s ease-out !important; } /* !important: same specificity reason as .card.enter above */
+  @keyframes noticepulse{
+    0%{box-shadow:var(--shadow);filter:brightness(1)}
+    35%{box-shadow:0 30px 70px -22px rgba(96,52,24,.42),0 0 0 3px var(--rose-deep);filter:brightness(1.22)}
+    100%{box-shadow:var(--shadow);filter:brightness(1)}
+  }
+
+  /* ---------- theme skins for the floating cards themselves ----------
+     real shapes via <clipPath objectBoundingBox>, not just rounded corners —
+     box-shadow can't follow a clipped silhouette, so the glow rides on
+     filter:drop-shadow() instead, which clips to the actual shape */
+  @keyframes starTwinkle{
+    0%,100%{ filter:brightness(1) drop-shadow(0 0 9px rgba(200,220,255,.55)) drop-shadow(0 0 22px rgba(140,170,255,.32)) }
+    50%{ filter:brightness(1.35) drop-shadow(0 0 15px rgba(200,220,255,.8)) drop-shadow(0 0 34px rgba(140,170,255,.45)) }
+  }
+  @keyframes lanternFlicker{
+    0%,100%{ filter:brightness(1) drop-shadow(0 0 12px rgba(242,163,78,.45)) drop-shadow(0 8px 16px rgba(20,8,4,.4)) }
+    45%{ filter:brightness(1.08) drop-shadow(0 0 16px rgba(242,163,78,.58)) drop-shadow(0 8px 16px rgba(20,8,4,.4)) }
+    60%{ filter:brightness(.97) drop-shadow(0 0 10px rgba(242,163,78,.4)) drop-shadow(0 8px 16px rgba(20,8,4,.4)) }
+    80%{ filter:brightness(1.12) drop-shadow(0 0 19px rgba(242,163,78,.65)) drop-shadow(0 8px 16px rgba(20,8,4,.4)) }
+  }
+
+  html[data-theme="night"] .card{
+    clip-path:url(#starClip5);border-radius:0 !important;box-shadow:none !important;
+    border-color:rgba(232,237,251,.3);
+    animation:starTwinkle 3.4s ease-in-out infinite;
+    animation-delay:var(--tdelay,0s);
+  }
+  /* three different sparkle silhouettes (assigned per card in JS) so the sky
+     isn't tiled with one repeated shape — like a handful of star styles, not a stamp */
+  html[data-theme="night"] .card.star-v2{clip-path:url(#starClip4)}
+  html[data-theme="night"] .card.star-v3{clip-path:url(#starClip8)}
+  html[data-theme="night"] .bubble:hover .card,html[data-theme="night"] .bubble.dragging .card{
+    filter:brightness(1.3) drop-shadow(2px 4px 20px rgba(200,220,255,.85)) drop-shadow(0 0 46px rgba(140,170,255,.5)) !important;
+  }
+  /* a star's points eat into the card, so stars are sized up and their
+     text sized down from the normal gallery scale — otherwise words land
+     in the clipped-away points and just disappear */
+  html[data-theme="night"] .bubble.sz-s .card{--w:132px}
+  html[data-theme="night"] .bubble.sz-m .card{--w:180px}
+  html[data-theme="night"] .bubble.sz-l .card{--w:234px}
+  html[data-theme="night"] .card .note,html[data-theme="night"] .card .ph{
+    background:radial-gradient(circle at 32% 26%,#A8C4FF 0%,#5578C9 20%,#213559 50%,#0B1026 85%) !important;
+    aspect-ratio:1/1 !important; /* the clip-path star reads cleanest on a square */
+    padding:30% 26% !important; /* keeps text off the points, where the star clips it away */
+  }
+  html[data-theme="night"] .card .note q{font-size:var(--fs-sm)}
+  /* a glossy highlight + a grounding shade, so the star reads as a faceted
+     gem catching light rather than a flat tinted silhouette */
+  html[data-theme="night"] .card::before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse 42% 30% at 30% 24%,rgba(255,255,255,.75),transparent 72%);
+    mix-blend-mode:screen;
+  }
+  html[data-theme="night"] .card::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 68% 78%,rgba(4,8,22,.55),transparent 70%);
+  }
+  html[data-theme="night"] .card .ph .tag{background:rgba(11,16,38,.55)}
+
+  html[data-theme="lantern"] .card{
+    clip-path:url(#lanternClip);border-radius:0 !important;box-shadow:none !important;
+    border-color:rgba(255,215,154,.45);
+    animation:lanternFlicker 2.3s ease-in-out infinite;
+    animation-delay:var(--tdelay,0s);
+  }
+  html[data-theme="lantern"] .bubble:hover .card,html[data-theme="lantern"] .bubble.dragging .card{
+    filter:brightness(1.1) drop-shadow(0 2px 22px rgba(242,163,78,.7)) drop-shadow(0 8px 16px rgba(20,8,4,.4)) !important;
+  }
+  /* glowing paper lit from the candle near the bottom, the way a real sky
+     lantern looks — hot and bright low down, deepening to a shadowed rim up top */
+  html[data-theme="lantern"] .card .note,html[data-theme="lantern"] .card .ph{
+    background:radial-gradient(ellipse 85% 65% at 50% 84%,#FFEFC0 0%,#FFC168 16%,#F2914E 38%,#C05A26 62%,#4A2010 92%) !important;
+  }
+  /* the little glow of the candle itself, shining through the paper opening */
+  html[data-theme="lantern"] .card::after{
+    content:"";position:absolute;z-index:1;pointer-events:none;
+    left:50%;bottom:10%;width:26%;aspect-ratio:1/1;border-radius:50%;transform:translateX(-50%);
+    background:radial-gradient(circle,#FFF6DC 0%,rgba(255,220,150,.6) 55%,transparent 80%);
+    mix-blend-mode:screen;
+  }
+  html[data-theme="lantern"] .card .ph .tag{background:rgba(46,20,9,.55)}
+
+  /* soap-bubble hearts: a clip-path silhouette like the star/lantern themes,
+     so box-shadow is unavailable and the glow rides on filter:drop-shadow()
+     the same way those two do. */
+  html[data-theme="bubble"] .card{
+    clip-path:url(#heartClip);border-radius:0 !important;box-shadow:none !important;
+    border-color:rgba(255,255,255,.55);
+    /* a hard height (not aspect-ratio) — aspect-ratio is only a preferred
+       size and a long caption wrapping across a narrow mobile tier still
+       grows .note taller than its width, distorting the heart's proportions.
+       Pinning the card's own box to a square and letting content clip
+       against overflow:hidden (already set on .card) is airtight regardless
+       of how much text wraps. */
+    height:var(--w,150px) !important;
+    animation:heartGlowPulse 3.6s ease-in-out infinite;
+    animation-delay:var(--tdelay,0s);
+  }
+  @keyframes heartGlowPulse{
+    0%,100%{ filter:brightness(1) drop-shadow(0 14px 30px rgba(110,190,240,.4)) drop-shadow(0 0 16px rgba(255,255,255,.3)) }
+    50%{ filter:brightness(1.1) drop-shadow(0 14px 34px rgba(110,190,240,.52)) drop-shadow(0 0 25px rgba(255,255,255,.46)) }
+  }
+  html[data-theme="bubble"] .bubble:hover .card,html[data-theme="bubble"] .bubble.dragging .card{
+    filter:brightness(1.18) drop-shadow(0 16px 38px rgba(110,190,240,.58)) drop-shadow(0 0 32px rgba(255,255,255,.5)) !important;
+  }
+  /* the rainbow sheen: a fixed conic rainbow gradient whose hue is rotated
+     via filter:hue-rotate() on a plain @keyframes animation — NOT by
+     animating a custom property into calc()/conic-gradient(from var()),
+     which silently froze an earlier animation on this page (see .card.enter
+     above). filter is a directly-animatable property, so this is safe.
+     It isn't given its own clip-path — the parent .card's clip-path already
+     clips this absolutely-positioned pseudo-element to the same heart. */
+  html[data-theme="bubble"] .card::before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:conic-gradient(from 0deg at 50% 45%,
+      rgba(255,170,210,.42),rgba(170,210,255,.42),rgba(170,255,220,.42),
+      rgba(255,240,170,.42),rgba(255,170,210,.42));
+    mix-blend-mode:screen;opacity:.7;
+    animation:bubbleHue 10s linear infinite;
+    animation-delay:var(--tdelay,0s);
+  }
+  @keyframes bubbleHue{ 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
+  /* a small fixed glossy highlight, like light catching the top of a real bubble */
+  html[data-theme="bubble"] .card::after{
+    content:"";position:absolute;z-index:1;pointer-events:none;border-radius:50%;
+    top:14%;left:24%;width:20%;height:12%;
+    background:radial-gradient(ellipse,rgba(255,255,255,.92),transparent 75%);
+    filter:blur(1px);
+  }
+  /* a heart's silhouette clips corners harder than a circle (the top dip and
+     the bottom point in particular), so keep photo/note content square and
+     centered the way the star theme does, with generous padding */
+  html[data-theme="bubble"] .card .note,html[data-theme="bubble"] .card .ph{
+    aspect-ratio:auto !important;height:100% !important;
+  }
+  /* a heart clips its corners harder than a circle — narrow at the top dip
+     and very narrow at the bottom point — so pull text in well past what a
+     square note's own padding would give it */
+  html[data-theme="bubble"] .card .note{ padding:26% 20% 38% !important; }
+  /* text cards normally stack a .cap footer strip below .note — on a heart
+     that extra height distorts the proportions, and the strip would land
+     right on the pointed tip anyway. Pull it out of flow into an overlay
+     badge instead, same idea as .ph's .tag, sitting higher where the heart
+     is still wide. */
+  html[data-theme="bubble"] .card .cap{
+    position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:2;
+    background:rgba(255,255,255,.6);backdrop-filter:blur(3px);color:var(--ink);
+    padding:3px 11px;border-radius:999px;font-size:var(--fs-xs);
+    white-space:nowrap;max-width:58%;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* 크리스마스: every post takes one of 7 ornament silhouettes (picked at
+     submit time, see #shapeChips) — clip-path like the star/lantern/heart
+     shapes, so box-shadow is unavailable and the glow rides on
+     filter:drop-shadow() the same way. The actual shape per card comes from
+     a .xshape-* class (set in bubbleNode from it.shape); this base rule is
+     just the fallback/default (ornament). */
+  html[data-theme="xmas"] .card{
+    clip-path:url(#ornamentClip);border-radius:0 !important;box-shadow:none !important;
+    border-color:rgba(255,255,255,.22);
+    height:var(--w,150px) !important; /* same hard-square reasoning as the heart/circle themes */
+    animation:ornamentTwinkle 3.2s ease-in-out infinite;
+    animation-delay:var(--tdelay,0s);
+  }
+  html[data-theme="xmas"] .card.xshape-ornament{clip-path:url(#ornamentClip)}
+  html[data-theme="xmas"] .card.xshape-cane{clip-path:url(#xmasCaneClip)}
+  html[data-theme="xmas"] .card.xshape-sock{clip-path:url(#xmasSockClip)}
+  html[data-theme="xmas"] .card.xshape-tree{clip-path:url(#xmasTreeClip)}
+  html[data-theme="xmas"] .card.xshape-snowman{clip-path:url(#xmasSnowmanClip)}
+  html[data-theme="xmas"] .card.xshape-face{clip-path:url(#xmasFaceClip)}
+  html[data-theme="xmas"] .card.xshape-gift{clip-path:url(#xmasGiftClip)}
+  @keyframes ornamentTwinkle{
+    0%,100%{ filter:brightness(1) drop-shadow(0 10px 22px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(232,199,122,.28)) }
+    50%{ filter:brightness(1.1) drop-shadow(0 10px 26px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(232,199,122,.48)) }
+  }
+  html[data-theme="xmas"] .bubble:hover .card,html[data-theme="xmas"] .bubble.dragging .card{
+    filter:brightness(1.16) drop-shadow(0 12px 28px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(232,199,122,.6)) !important;
+  }
+  /* the small brass cap glinting at the top — only makes sense on the
+     round ornament bauble, not the other 6 silhouettes */
+  html[data-theme="xmas"] .card.xshape-ornament::before{
+    content:"";position:absolute;z-index:1;pointer-events:none;
+    top:2%;left:38%;width:24%;height:9%;border-radius:40%;
+    background:linear-gradient(180deg,#F3DFA0,#C79A42);
+  }
+  /* a soft glossy highlight, generic enough to sit on any of the 7 shapes */
+  html[data-theme="xmas"] .card::after{
+    content:"";position:absolute;z-index:1;pointer-events:none;border-radius:50%;
+    top:20%;left:20%;width:20%;height:13%;
+    background:radial-gradient(ellipse,rgba(255,255,255,.8),transparent 75%);
+    filter:blur(1px);
+  }
+  /* the ribbon cross on a gift box — the clip shape is a plain rounded
+     square, so the "gift" read comes from this overlay instead */
+  html[data-theme="xmas"] .card.xshape-gift::before{
+    content:"";position:absolute;z-index:1;pointer-events:none;inset:0;
+    background:
+      linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)) center/14% 100% no-repeat,
+      linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)) center/100% 14% no-repeat;
+  }
+  /* candy-stripe sheen on the candy cane */
+  html[data-theme="xmas"] .card.xshape-cane::before{
+    content:"";position:absolute;z-index:1;pointer-events:none;inset:0;
+    background:repeating-linear-gradient(-45deg,rgba(255,255,255,.55) 0 10%,transparent 10% 20%);
+    mix-blend-mode:overlay;
+  }
+  /* every shape clips corners much like the heart/circle shapes did, so
+     keep content square, generously inset, and nudge the relation badge
+     down toward the widest part of whichever silhouette is active */
+  html[data-theme="xmas"] .card .note,html[data-theme="xmas"] .card .ph{
+    aspect-ratio:auto !important;height:100% !important;
+  }
+  html[data-theme="xmas"] .card .note{ padding:30% 20% 22% !important; }
+  html[data-theme="xmas"] .card .cap{
+    position:absolute;left:50%;bottom:10%;transform:translateX(-50%);z-index:2;
+    background:rgba(255,255,255,.6);backdrop-filter:blur(3px);color:var(--ink);
+    padding:3px 11px;border-radius:999px;font-size:var(--fs-xs);
+    white-space:nowrap;max-width:58%;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 4 bold, clearly-distinct colours (yellow/red/burgundy/green) instead of
+     the muted default GRADS swatches, so posts read clearly against black —
+     assigned per card like star-v1/2/3 is for the night theme */
+  html[data-theme="xmas"] .card.xmas-c1 .note,html[data-theme="xmas"] .card.xmas-c1 .ph{ background:linear-gradient(155deg,#E8C229,#A8871C) !important; }
+  html[data-theme="xmas"] .card.xmas-c2 .note,html[data-theme="xmas"] .card.xmas-c2 .ph{ background:linear-gradient(155deg,#E8362B,#A8241B) !important; }
+  html[data-theme="xmas"] .card.xmas-c3 .note,html[data-theme="xmas"] .card.xmas-c3 .ph{ background:linear-gradient(155deg,#7A1F2B,#4A0E17) !important; }
+  html[data-theme="xmas"] .card.xmas-c4 .note,html[data-theme="xmas"] .card.xmas-c4 .ph{ background:linear-gradient(155deg,#2F7D4F,#155C34) !important; }
+
+  /* caption as a separate speech bubble above a photo/video/drawing card */
+  .speech{
+    position:absolute;bottom:100%;margin-bottom:10px;max-width:168px;
+    background:var(--panel-2);color:var(--ink);border:1px solid var(--line);
+    border-radius:26px 26px 26px 8px;padding:9px 13px;
+    font-family:"Nanum Myeongjo",serif;font-size:var(--fs-base);line-height:1.5;
+    box-shadow:0 14px 30px -16px rgba(96,52,24,.3);pointer-events:none;
+  }
+  .speech::after{
+    content:"";position:absolute;left:14px;top:100%;width:0;height:0;
+    border-left:7px solid transparent;border-right:7px solid transparent;
+    border-top:9px solid var(--panel-2);
+  }
+  .card img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+  .card video{pointer-events:none}
+  .card .ph{
+    aspect-ratio:4/5;background:var(--bg,linear-gradient(145deg,#3a2622,#1d1512));
+    display:flex;align-items:flex-end;padding:11px;position:relative;
+  }
+  .card .ph .tag{
+    font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+    color:rgba(255,255,255,.82);background:rgba(10,8,7,.4);backdrop-filter:blur(3px);
+    padding:4px 8px;border-radius:999px;
+  }
+  .card .ph .seedmark{
+    position:absolute;top:9px;right:9px;font-family:"IBM Plex Mono",monospace;font-size:8px;
+    letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);
+  }
+  .card .note{
+    aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:var(--bg,linear-gradient(150deg,#241c18,#1a1512));
+  }
+  .card .note q{
+    font-family:"Nanum Myeongjo",serif;font-style:normal;font-size:var(--fs-base);line-height:1.6;
+    color:var(--on-grad);text-align:center;quotes:none;
+  }
+  .card .cap{padding:9px 11px 11px;font-size:var(--fs-sm);color:var(--ink-soft);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card video{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* size variety — shrunk from the original 112/152/196 so a freshly-arrived
+     card's jelly overshoot reads as a clear ~1.5x jump over everything already settled */
+  .bubble.sz-s .card{--w:92px}
+  .bubble.sz-m .card{--w:126px}
+  .bubble.sz-l .card{--w:164px}
+  @media (max-width:640px){
+    .bubble.sz-s .card{--w:70px}
+    .bubble.sz-m .card{--w:90px}
+    .bubble.sz-l .card{--w:112px}
+    .card .cap{font-size:var(--fs-xs);padding:7px 9px 8px}
+    .speech{max-width:128px;font-size:var(--fs-sm);padding:7px 9px}
+  }
+  /* a heart's silhouette eats into the card more than the default blob
+     shape, so — like the star theme — it's sized up a bit from the normal
+     gallery scale to keep captions legible */
+  html[data-theme="bubble"] .bubble.sz-s .card{--w:112px}
+  html[data-theme="bubble"] .bubble.sz-m .card{--w:150px}
+  html[data-theme="bubble"] .bubble.sz-l .card{--w:194px}
+  @media (max-width:640px){
+    html[data-theme="bubble"] .bubble.sz-s .card{--w:88px}
+    html[data-theme="bubble"] .bubble.sz-m .card{--w:112px}
+    html[data-theme="bubble"] .bubble.sz-l .card{--w:142px}
+  }
+  /* the ornament's cap eats into the top on top of the round clipping, so
+     it gets the same kind of size bump */
+  html[data-theme="xmas"] .bubble.sz-s .card{--w:108px}
+  html[data-theme="xmas"] .bubble.sz-m .card{--w:144px}
+  html[data-theme="xmas"] .bubble.sz-l .card{--w:188px}
+  @media (max-width:640px){
+    html[data-theme="xmas"] .bubble.sz-s .card{--w:84px}
+    html[data-theme="xmas"] .bubble.sz-m .card{--w:108px}
+    html[data-theme="xmas"] .bubble.sz-l .card{--w:136px}
+  }
+
+  /* ---------- lightbox ---------- */
+  .veil{
+    position:fixed;inset:0;z-index:70;background:rgba(40,22,10,.5);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+  }
+  .veil.show{opacity:1;pointer-events:auto}
+  .lightbox{
+    width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:30px;
+    overflow:hidden;box-shadow:var(--shadow);transform:scale(.96);transition:transform .3s ease;
+  }
+  .veil.show .lightbox{transform:scale(1)}
+  .lightbox .media{aspect-ratio:4/5;background:var(--bg,#241c18);display:flex;align-items:center;justify-content:center;padding:30px}
+  .lightbox .media video,.lightbox .media img{width:100%;height:100%;object-fit:cover;border-radius:44% 56% 58% 42% / 50% 46% 54% 50%}
+  .lightbox .media q{font-family:"Nanum Myeongjo",serif;font-size:var(--fs-xl);line-height:1.7;text-align:center;quotes:none;color:var(--on-grad)}
+  .lightbox .meta{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px}
+  .lightbox .meta .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lightbox .relchip{
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--rose-deep);border:1px solid var(--rose-deep);padding:4px 10px;border-radius:999px;
+  }
+  .lightbox .when{font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);color:var(--ink-soft)}
+  .lightbox .cap2{font-size:var(--fs-md);color:var(--ink);line-height:1.7}
+  .lightbox .admin{display:flex;gap:8px;margin-top:4px}
+  .ghostbtn{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    font-size:var(--fs-sm);padding:7px 12px;border-radius:999px;transition:border-color .2s,color .2s;
+  }
+  .ghostbtn:hover{border-color:var(--bleed);color:var(--bleed)}
+  .closeX{
+    position:absolute;top:16px;right:16px;z-index:2;width:30px;height:30px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.3);background:rgba(40,22,10,.4);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:15px;
+  }
+
+  /* ---------- submit sheet ---------- */
+  .sheet-veil{position:fixed;inset:0;z-index:80;background:rgba(40,22,10,.5);backdrop-filter:blur(6px);
+    display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sheet-veil.show{opacity:1;pointer-events:auto}
+  .sheet{
+    width:min(480px,100%);max-height:88vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line);border-bottom:none;border-radius:30px 30px 0 0;
+    padding:26px clamp(20px,4vw,34px) 30px;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);
+  }
+  .sheet-veil.show .sheet{transform:translateY(0)}
+  .sheet h3{
+    font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:var(--fs-xl);margin:0 0 4px;
+  }
+  .sheet .lede{font-size:var(--fs-base);color:var(--ink-soft);margin:0 0 22px;line-height:1.6}
+  .field{margin-bottom:17px}
+  .field label{
+    display:block;font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:var(--fill);color:var(--ink-soft);
+    font-size:var(--fs-sm);padding:8px 14px;border-radius:999px;transition:.2s;
+  }
+  .chip.on{background:var(--bleed);border-color:var(--bleed);color:var(--on-accent);font-weight:500}
+  textarea,select,input[type=text]{
+    width:100%;background:var(--fill);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);font-family:"IBM Plex Sans KR",sans-serif;font-size:var(--fs-md);padding:12px 14px;
+    resize:vertical;min-height:84px;
+  }
+  textarea:focus,select:focus,input:focus{outline:none;border-color:var(--bleed)}
+  .upload-row{display:flex;align-items:center;gap:12px}
+  .upload-btn{
+    flex:none;border:1px dashed var(--line);border-radius:12px;padding:12px 16px;
+    font-size:var(--fs-sm);color:var(--ink-soft);background:var(--fill);
+  }
+  .upload-btn.has{border-style:solid;border-color:var(--rose-deep);color:var(--rose-deep)}
+  input[type=file]{display:none}
+  .submit-btn{
+    width:100%;margin-top:6px;appearance:none;border:0;border-radius:999px;padding:14px;
+    background:var(--bleed);color:var(--on-accent);font-size:var(--fs-md);font-weight:500;letter-spacing:.02em;
+    transition:background .2s,opacity .2s;
+  }
+  .submit-btn:hover{background:var(--bleed-deep)}
+  .submit-btn:disabled{opacity:.55;cursor:default}
+  .toast{
+    margin-top:14px;font-size:var(--fs-base);line-height:1.6;padding:11px 14px;border-radius:10px;
+    background:rgba(209,87,46,.08);border:1px solid rgba(209,87,46,.25);color:var(--rose-deep);
+    display:none;
+  }
+  .toast.show{display:block}
+  .toast.err{background:rgba(172,67,33,.08);border-color:rgba(172,67,33,.3);color:var(--bleed)}
+
+  .draw-row{display:flex;align-items:center;gap:12px}
+  .draw-preview{display:flex;align-items:center;gap:12px}
+  .draw-preview .thumb{
+    width:52px;height:65px;border-radius:9px;object-fit:cover;border:1px solid var(--line);
+    background:var(--panel-2);
+  }
+  .draw-redo{
+    appearance:none;border:0;background:transparent;color:var(--rose-deep);font-size:var(--fs-sm);
+    text-decoration:underline;text-underline-offset:3px;padding:0;
+  }
+
+  /* ---------- drawing pad ---------- */
+  .draw-screen{
+    position:fixed;inset:0;z-index:85;background:var(--paper);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+    display:flex;flex-direction:column;
+  }
+  .draw-screen.show{opacity:1;pointer-events:auto}
+  .draw-head{
+    flex:none;display:flex;align-items:center;justify-content:space-between;
+    padding:16px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);
+  }
+  .draw-head .t{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:var(--fs-md)}
+  .draw-stage{
+    flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+    padding:20px clamp(16px,4vw,32px);
+  }
+  #drawCanvas{
+    width:min(78vw,340px);aspect-ratio:4/5;border-radius:18px;border:1px solid var(--line);
+    background:var(--panel-2);box-shadow:var(--shadow);touch-action:none;cursor:crosshair;
+  }
+  .draw-tools{flex:none;padding:14px clamp(16px,3vw,32px) 26px;display:flex;flex-direction:column;gap:14px}
+  .draw-row2{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .swatches{display:flex;gap:9px}
+  .sw{
+    width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--c);
+    padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .sw.on{border-color:var(--ink)}
+  .widths{display:flex;gap:6px}
+  .wd{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    font-size:var(--fs-sm);padding:7px 12px;border-radius:999px;
+  }
+  .wd.on{background:var(--bleed);border-color:var(--bleed);color:var(--on-accent);font-weight:500}
+  .draw-actions{display:flex;gap:9px}
+  .draw-actions .ghostbtn{flex:1;padding:12px}
+  .draw-actions #drawDone{flex:1.4;width:auto;margin-top:0}
+
+  /* drawing replay (SVG stroke reveal) */
+  .draw-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .draw-wrap svg{width:100%;height:100%;display:block}
+  .strokeline{
+    stroke-dasharray:1;stroke-dashoffset:1;
+    animation-name:drawline;animation-timing-function:linear;animation-fill-mode:forwards;
+  }
+  @keyframes drawline{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){
+    .strokeline{animation:none !important;stroke-dashoffset:0 !important}
+  }
+
+  /* ---------- story mode: a deliberately dim, theater-like overlay (like
+     dimming lights for a slideshow) even though the main gallery is lit ---------- */
+  .story{
+    position:fixed;inset:0;z-index:60;background:#1C1108;
+    opacity:0;pointer-events:none;transition:opacity .35s ease;
+  }
+  .story.show{opacity:1;pointer-events:auto}
+  .story .bars{position:absolute;top:14px;left:14px;right:14px;z-index:3;display:flex;gap:5px}
+  .story .bars i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+  .story .bars i b{position:absolute;inset:0 100% 0 0;background:var(--amber);transition:right .1s linear}
+  .story .bars i.done b{right:0}
+  .story .head{
+    position:absolute;top:28px;left:14px;right:14px;z-index:3;display:flex;align-items:center;justify-content:space-between;
+  }
+  .story .head .ti{
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:#fff;
+    opacity:.85;
+  }
+  .story .closeX2{
+    width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .story .slide{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    padding:90px 28px 100px;opacity:0;transition:opacity .45s ease;
+  }
+  .story .slide.on{opacity:1}
+  .story .slide .frame{
+    width:min(300px,78vw);aspect-ratio:4/5;border-radius:30px;overflow:hidden;background:var(--bg,#241c18);
+    display:flex;align-items:center;justify-content:center;padding:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8);
+  }
+  .story .slide .frame video,.story .slide .frame img{width:100%;height:100%;object-fit:cover;border-radius:44% 56% 58% 42% / 50% 46% 54% 50%}
+  .story .slide .frame q{font-family:"Nanum Myeongjo",serif;font-size:var(--fs-xl);line-height:1.75;text-align:center;quotes:none;color:#fff}
+  .story .slide .cap{
+    margin-top:18px;max-width:300px;text-align:center;font-size:var(--fs-base);color:#F5E8D9;line-height:1.7;
+  }
+  .story .slide .relchip2{
+    margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--amber);
+  }
+  .story .zones{position:absolute;inset:0;z-index:2;display:flex}
+  .story .zones span{flex:1}
+  .story.empty .msg{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#C4AD91;
+    font-family:"Nanum Myeongjo",serif;font-size:var(--fs-lg);text-align:center;padding:0 30px;
+  }
+
+  /* ---------- design theme picker ---------- */
+  .theme-entry{
+    appearance:none;border:1px solid var(--line);background:var(--fill);color:var(--ink-soft);
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;
+    padding:9px 14px;border-radius:999px;white-space:nowrap;transition:border-color .2s,color .2s;
+  }
+  .theme-entry:hover{border-color:var(--ink-soft);color:var(--ink)}
+  .theme-screen{
+    position:fixed;inset:0;z-index:91;background:rgba(40,22,10,.5);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .theme-screen.show{opacity:1;pointer-events:auto}
+  .theme-box{
+    width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:26px;
+    padding:22px;box-shadow:var(--shadow);
+  }
+  .theme-head{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;
+    font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:var(--fs-lg);color:var(--ink);
+  }
+  .theme-opts{display:flex;flex-direction:column;gap:10px}
+  .theme-opt{
+    appearance:none;border:1px solid var(--line);background:var(--fill);border-radius:16px;
+    padding:12px;display:flex;align-items:center;gap:14px;text-align:left;transition:border-color .2s,background .2s;
+  }
+  .theme-opt:hover{border-color:var(--ink-soft)}
+  .theme-opt.on{border-color:var(--bleed);background:var(--fill-strong)}
+  .theme-opt .sw{
+    flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+  }
+  .sw-default{background:linear-gradient(160deg,#F4E7D0,#D1572E)}
+  .sw-night{background:linear-gradient(160deg,#16244A,#0B1026)}
+  .sw-lantern{background:linear-gradient(160deg,#F2A34E,#26101C)}
+  .sw-bubble{background:linear-gradient(160deg,#7FE8C8,#0A1428)}
+  .sw-xmas{background:linear-gradient(160deg,#D1432F,#17221C 55%,#6FBB96)}
+  .theme-opt-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .theme-opt-tx b{font-family:"Nanum Myeongjo",serif;font-size:var(--fs-md);color:var(--ink);font-weight:700}
+  .theme-opt-tx i{font-style:normal;font-size:var(--fs-sm);color:var(--ink-soft)}
+
+  /* drifting wish-boats along the bottom — only for the 풍등 theme */
+  .boats{position:absolute;left:0;right:0;bottom:0;height:12%;min-height:50px;overflow:hidden;pointer-events:none;display:none}
+  html[data-theme="lantern"] .boats{display:block}
+  .boat{
+    position:absolute;bottom:10%;width:44px;height:18px;
+    background:linear-gradient(180deg,#8A5230,#4A2410);
+    border-radius:0 0 50% 50% / 0 0 80% 80%;
+    box-shadow:0 6px 14px -4px rgba(0,0,0,.4);
+    animation:boatDrift linear infinite;
+  }
+  .boat::after{
+    content:"";position:absolute;top:-9px;left:50%;width:7px;height:7px;border-radius:50%;
+    background:radial-gradient(circle,#FFE9A8,#F2A34E 65%,transparent 100%);
+    box-shadow:0 0 12px 5px rgba(255,220,150,.65);transform:translateX(-50%);
+  }
+  @keyframes boatDrift{ from{ transform:translateX(0) } to{ transform:translateX(-120vw) } }
+
+  /* a string of fairy lights draped along the top — only for 크리스마스,
+     built once in JS the same way .boats is, each bulb twinkling on its
+     own offset so the strand doesn't pulse all at once */
+  .lights{position:absolute;top:0;left:0;right:0;height:26px;overflow:hidden;pointer-events:none;display:none;z-index:3}
+  html[data-theme="xmas"] .lights{display:block}
+  .bulb{
+    position:absolute;top:10px;width:9px;height:12px;border-radius:50% 50% 60% 60%;
+    box-shadow:0 0 9px 3px var(--bc,rgba(232,199,122,.6));
+    animation:bulbTwinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes bulbTwinkle{ 0%,100%{opacity:.55;transform:scale(.9)} 50%{opacity:1;transform:scale(1.05)} }
+  @media (prefers-reduced-motion:reduce){ .bulb{animation:none !important;opacity:.85} }
+
+  /* ---------- mode split: admin entry + admin screen ---------- */
+  .admin-entry{
+    appearance:none;border:1px solid var(--line);background:var(--fill);color:var(--ink-soft);
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;
+    padding:9px 14px;border-radius:999px;display:flex;align-items:center;gap:7px;white-space:nowrap;
+    transition:border-color .2s,color .2s;
+  }
+  .admin-entry:hover{border-color:var(--ink-soft);color:var(--ink)}
+  .admin-entry .badge{
+    background:var(--bleed);color:var(--on-accent);font-size:var(--fs-xs);font-weight:600;border-radius:999px;
+    min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 5px;
+  }
+  .admin-entry .badge:empty{display:none}
+
+  .pin-screen{
+    position:fixed;inset:0;z-index:92;background:rgba(40,22,10,.55);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .pin-screen.show{opacity:1;pointer-events:auto}
+  .pin-box{
+    width:min(320px,100%);background:var(--panel);border:1px solid var(--line);border-radius:26px;
+    padding:28px 24px;box-shadow:var(--shadow);text-align:center;
+  }
+  .pin-box.shake{animation:pinshake .4s}
+  @keyframes pinshake{
+    0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}
+    60%{transform:translateX(-5px)}80%{transform:translateX(3px)}
+  }
+  .pin-ttl{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:var(--fs-lg);margin-bottom:6px}
+  .pin-sub{font-size:var(--fs-base);color:var(--ink-soft);margin:0 0 18px}
+  #pinInput{
+    width:100%;text-align:center;letter-spacing:.3em;font-size:var(--fs-lg);box-sizing:border-box;
+    background:var(--fill);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);padding:12px;margin-bottom:10px;font-family:"IBM Plex Mono",monospace;
+  }
+  #pinInput:focus{outline:none;border-color:var(--bleed)}
+  .pin-err{font-size:var(--fs-sm);color:var(--bleed);min-height:16px;margin-bottom:4px;display:none}
+  .pin-err.show{display:block}
+  .pin-actions{display:flex;gap:8px;margin-top:10px}
+  .pin-actions .ghostbtn{flex:1;padding:12px}
+  .pin-actions .submit-btn{flex:1.4;margin-top:0;width:auto}
+
+  .admin-screen{
+    position:fixed;inset:0;z-index:90;background:var(--paper);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;overflow:auto;
+  }
+  .admin-screen.show{opacity:1;pointer-events:auto}
+  .admin-head{
+    position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;
+    padding:18px clamp(16px,3vw,32px);background:linear-gradient(180deg,var(--paper) 78%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .admin-head .ttl{display:flex;flex-direction:column;gap:3px;margin-right:auto}
+  .admin-head .ttl b{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:var(--fs-lg)}
+  .admin-head .ttl span{font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase}
+  .admin-head .back{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    font-size:var(--fs-sm);padding:9px 16px;border-radius:999px;transition:border-color .2s,color .2s;white-space:nowrap;
+  }
+  .admin-head .back:hover{border-color:var(--rose-deep);color:var(--rose-deep)}
+  .admin-body{padding:26px clamp(16px,3vw,32px) 70px;max-width:760px;margin:0 auto}
+  .admin-warn{
+    margin:0 0 22px;padding:12px 14px;border-radius:12px;font-size:var(--fs-sm);line-height:1.6;
+    background:rgba(172,67,33,.08);border:1px solid rgba(172,67,33,.28);color:var(--bleed-deep);
+  }
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:34px}
+  .stat-tile{border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;background:var(--panel)}
+  .stat-tile b{
+    display:block;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
+    font-size:var(--fs-2xl);color:var(--ink);line-height:1;
+  }
+  .stat-tile span{display:block;margin-top:8px;font-size:var(--fs-sm);color:var(--ink-soft);letter-spacing:.03em}
+  .stat-tile.warn b{color:var(--rose-deep)}
+  .admin-section{margin-bottom:38px}
+  .admin-section h4{
+    font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 14px;display:flex;align-items:center;gap:8px;
+  }
+  .admin-section h4 .cnt{color:var(--bleed)}
+  .admin-list{display:flex;flex-direction:column;gap:8px}
+  .admin-row{
+    display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;
+  }
+  .admin-row .th{
+    width:44px;height:44px;border-radius:9px;flex:none;background:var(--bg,#2a211c);overflow:hidden;
+    display:flex;align-items:center;justify-content:center;font-size:var(--fs-2xs);color:var(--ink-soft);text-align:center;
+  }
+  .admin-row .th img,.admin-row .th video{width:100%;height:100%;object-fit:cover}
+  .admin-row .info{flex:1;min-width:0}
+  .admin-row .info .tx{font-size:var(--fs-base);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .admin-row .info .meta{font-family:"IBM Plex Mono",monospace;font-size:var(--fs-xs);color:var(--ink-soft);margin-top:3px;letter-spacing:.04em}
+  .admin-row .ac{display:flex;gap:6px;flex:none}
+  .admin-row .ac button{
+    min-width:30px;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;
+    color:var(--ink-soft);font-size:var(--fs-sm);display:flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .admin-row .ac button.ok:hover{border-color:var(--rose-deep);color:var(--rose-deep)}
+  .admin-row .ac button.no:hover,.admin-row .ac button.down:hover{border-color:var(--bleed);color:var(--bleed)}
+  .admin-row.is-seed{opacity:.6}
+  .admin-empty{font-size:var(--fs-sm);color:var(--ink-soft);padding:14px 2px}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+  @media (max-width:640px){
+    .bar{flex-wrap:wrap;gap:7px;padding:12px 14px;row-gap:9px}
+    .bar .brand{order:1;width:100%;margin-right:0}
+    .bar .brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .seg{order:2}
+    .seg button{padding:6px 10px;font-size:var(--fs-sm)}
+    .cta{order:3;margin-left:0;padding:7px 12px;font-size:var(--fs-sm);gap:5px}
+    .theme-entry{order:4;margin-left:auto;padding:7px 10px;font-size:var(--fs-2xs)}
+    .admin-entry{order:5;padding:7px 10px;font-size:var(--fs-2xs)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card{transition:box-shadow .2s ease !important}
+    .card.enter{opacity:1 !important;transform:scale(1) translateY(0) !important;animation:none !important}
+    .card.notice{animation:none !important}
+    html[data-theme="night"] .card,html[data-theme="lantern"] .card{animation:none !important}
+    html[data-theme="bubble"] .card,html[data-theme="bubble"] .card::before{animation:none !important}
+    html[data-theme="xmas"] .card{animation:none !important}
+    .boat{animation:none !important}
+  }
+  /* ---------- mobile performance ----------
+     a continuously-ANIMATED filter:drop-shadow() forces the browser to
+     re-rasterize that element every single frame — no compositor fast path
+     the way animating transform/opacity gets — and phones choke on doing
+     that for every floating card at once, on top of the glowfield canvas,
+     the aurora blur, and the fairy-lights' own box-shadow glow all
+     repainting every frame too. None of these loops are essential to the
+     page working, so below ~640px they're frozen to one static frame
+     (same visual look, zero per-frame repaint cost) or thinned out. */
+  @media (max-width:640px){
+    html[data-theme="night"] .card{
+      animation:none !important;
+      filter:brightness(1) drop-shadow(0 0 9px rgba(200,220,255,.55)) drop-shadow(0 0 22px rgba(140,170,255,.32)) !important;
+    }
+    html[data-theme="lantern"] .card{
+      animation:none !important;
+      filter:brightness(1) drop-shadow(0 0 12px rgba(242,163,78,.45)) drop-shadow(0 8px 16px rgba(20,8,4,.4)) !important;
+    }
+    html[data-theme="bubble"] .card{
+      animation:none !important;
+      filter:brightness(1) drop-shadow(0 14px 30px rgba(110,190,240,.4)) drop-shadow(0 0 16px rgba(255,255,255,.3)) !important;
+    }
+    html[data-theme="bubble"] .card::before{ animation:none !important }
+    html[data-theme="xmas"] .card{
+      animation:none !important;
+      filter:brightness(1) drop-shadow(0 10px 22px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(232,199,122,.28)) !important;
+    }
+    .aurora{ animation:none !important; filter:blur(26px) saturate(1.2) !important; }
+    .bulb{ animation:none !important; opacity:.8; box-shadow:none !important; }
+    /* re-morphing every card's border-radius on a 6s transition is another
+       continuous per-frame repaint multiplied by however many cards are on
+       screen — keep the organic blob shape, just stop it drifting */
+    .card{ transition:transform .35s ease,box-shadow .35s ease,opacity .4s ease !important; }
+  }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="starClip5" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0 L0.61,0.35 L0.98,0.35 L0.68,0.57 L0.79,0.91 L0.5,0.70 L0.21,0.91 L0.32,0.57 L0.02,0.35 L0.39,0.35 Z"/>
+    </clipPath>
+    <clipPath id="starClip4" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0 C0.62,0.3 0.7,0.38 1,0.5 C0.7,0.62 0.62,0.7 0.5,1 C0.38,0.7 0.3,0.62 0,0.5 C0.3,0.38 0.38,0.3 0.5,0 Z"/>
+    </clipPath>
+    <clipPath id="starClip8" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0 0.584,0.297 0.854,0.146 0.703,0.416 1,0.5 0.703,0.584 0.854,0.854 0.584,0.703 0.5,1 0.416,0.703 0.146,0.854 0.297,0.584 0,0.5 0.297,0.416 0.146,0.146 0.416,0.297 Z"/>
+    </clipPath>
+    <clipPath id="lanternClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0.02 C0.72,0.02 0.92,0.18 0.92,0.42 C0.92,0.62 0.78,0.74 0.68,0.82 L0.72,0.96 L0.28,0.96 L0.32,0.82 C0.22,0.74 0.08,0.62 0.08,0.42 C0.08,0.18 0.28,0.02 0.5,0.02 Z"/>
+    </clipPath>
+    <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0.94 C0.5,0.94 0.06,0.62 0.06,0.35 C0.06,0.15 0.21,0.02 0.39,0.02 C0.46,0.02 0.5,0.1 0.5,0.1 C0.5,0.1 0.54,0.02 0.61,0.02 C0.79,0.02 0.94,0.15 0.94,0.35 C0.94,0.62 0.5,0.94 0.5,0.94 Z"/>
+    </clipPath>
+    <clipPath id="ornamentClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.46,0 L0.54,0 L0.54,0.06 C0.6,0.07 0.63,0.09 0.63,0.12 C0.63,0.16 0.58,0.19 0.5,0.19 C0.42,0.19 0.37,0.16 0.37,0.12 C0.37,0.09 0.4,0.07 0.46,0.06 Z
+                M0.5,0.17 C0.721,0.17 0.9,0.355 0.9,0.58 C0.9,0.805 0.721,0.99 0.5,0.99 C0.279,0.99 0.1,0.805 0.1,0.58 C0.1,0.355 0.279,0.17 0.5,0.17 Z"/>
+    </clipPath>
+    <!-- candy cane: a pole plus a round hook at top (same rect+circle union technique as the ornament above) -->
+    <clipPath id="xmasCaneClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.38,1 L0.38,0.42 L0.58,0.42 L0.58,1 Z
+                M0.58,0.08 C0.70,0.08 0.80,0.18 0.80,0.30 C0.80,0.42 0.70,0.52 0.58,0.52 C0.46,0.52 0.36,0.42 0.36,0.30 C0.36,0.18 0.46,0.08 0.58,0.08 Z"/>
+    </clipPath>
+    <!-- stocking: a leg tube bulging into a foot at the ankle, a concave
+         heel at the back, and a rounded toe — reads as a sock rather than
+         a blocky "L" the way a plain rect+rect union did -->
+    <clipPath id="xmasSockClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.36,0.04 L0.58,0.04 L0.58,0.42 C0.58,0.48 0.64,0.50 0.70,0.50 L0.82,0.50 C0.90,0.50 0.92,0.58 0.92,0.64 L0.92,0.72 C0.92,0.84 0.82,0.90 0.68,0.90 L0.46,0.90 C0.36,0.90 0.32,0.82 0.32,0.72 L0.32,0.14 C0.32,0.08 0.34,0.04 0.36,0.04 Z"/>
+    </clipPath>
+    <!-- mini tree: 3 stacked triangles + a trunk rect -->
+    <clipPath id="xmasTreeClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0.08 L0.68,0.35 L0.32,0.35 Z
+                M0.5,0.32 L0.78,0.60 L0.22,0.60 Z
+                M0.5,0.55 L0.90,0.86 L0.10,0.86 Z
+                M0.44,0.86 L0.56,0.86 L0.56,0.98 L0.44,0.98 Z"/>
+    </clipPath>
+    <!-- snowman: 3 stacked circles, each pair overlapping slightly so there's no seam -->
+    <clipPath id="xmasSnowmanClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0.56 C0.6215,0.56 0.72,0.6585 0.72,0.78 C0.72,0.9015 0.6215,1.0 0.5,1.0 C0.3785,1.0 0.28,0.9015 0.28,0.78 C0.28,0.6585 0.3785,0.56 0.5,0.56 Z
+                M0.5,0.29 C0.594,0.29 0.67,0.366 0.67,0.46 C0.67,0.554 0.594,0.63 0.5,0.63 C0.406,0.63 0.33,0.554 0.33,0.46 C0.33,0.366 0.406,0.29 0.5,0.29 Z
+                M0.5,0.07 C0.572,0.07 0.63,0.128 0.63,0.20 C0.63,0.272 0.572,0.33 0.5,0.33 C0.428,0.33 0.37,0.272 0.37,0.20 C0.37,0.128 0.428,0.07 0.5,0.07 Z"/>
+    </clipPath>
+    <!-- face: a rounded square (cookie/gingerbread-face silhouette) -->
+    <clipPath id="xmasFaceClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.24,0.08 L0.76,0.08 C0.85,0.08 0.92,0.15 0.92,0.24 L0.92,0.76 C0.92,0.85 0.85,0.92 0.76,0.92 L0.24,0.92 C0.15,0.92 0.08,0.85 0.08,0.76 L0.08,0.24 C0.08,0.15 0.15,0.08 0.24,0.08 Z"/>
+    </clipPath>
+    <!-- gift box: a crisper, less-rounded square (the ribbon cross is painted on top via CSS, see .xshape-gift::before) -->
+    <clipPath id="xmasGiftClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.14,0.06 L0.86,0.06 C0.906,0.06 0.94,0.094 0.94,0.14 L0.94,0.86 C0.94,0.906 0.906,0.94 0.86,0.94 L0.14,0.94 C0.094,0.94 0.06,0.906 0.06,0.86 L0.06,0.14 C0.06,0.094 0.094,0.06 0.14,0.06 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<div class="aurora"></div>
+<div class="vignette"></div>
+
+<header class="bar">
+  <div class="brand">
+    <div class="ti">그럼에도 불구하고, <span class="blank" id="blankWord">[ ]</span></div>
+    <div class="sub">박휘민 · 관객 참여형 전시 · Love is…</div>
+  </div>
+  <div class="seg" role="tablist" aria-label="보기 방식">
+    <button class="on" id="tabGallery" role="tab" aria-selected="true">갤러리</button>
+    <button id="tabStory" role="tab" aria-selected="false">이야기로</button>
+  </div>
+  <button class="theme-entry" id="themeEntry" title="디자인 테마">테마</button>
+  <button class="admin-entry" id="adminEntry"><span>관리자 모드</span><span class="badge" id="adminBadge"></span></button>
+  <button class="cta" id="openSubmit"><span class="dot"></span>마음 띄우기</button>
+</header>
+
+<main class="stage">
+  <canvas id="glowfield"></canvas>
+  <div class="boats" id="boats"></div>
+  <div class="lights" id="lights"></div>
+  <div class="canvas" id="canvas">
+    <div class="qr-panel" id="qrPanel" aria-hidden="true">
+      <div class="qr-box" id="qrBox"></div>
+      <span>스캔해서<br>마음 띄우기</span>
+    </div>
+  </div>
+  <div class="empty-hint" id="emptyHint" hidden><p>아직 떠다니는 마음이 없어요.<br>가장 처음으로 띄워보세요.</p></div>
+</main>
+
+<!-- theme picker -->
+<div class="theme-screen" id="themeScreen">
+  <div class="theme-box">
+    <div class="theme-head">
+      <span>디자인 테마</span>
+      <button class="ghostbtn" id="themeClose">닫기</button>
+    </div>
+    <div class="theme-opts" id="themeOpts">
+      <button type="button" class="theme-opt" data-theme="default">
+        <span class="sw sw-default"></span>
+        <span class="theme-opt-tx"><b>기본</b><i>따뜻한 갤러리 — 둥실둥실 떠다니는 마음</i></span>
+      </button>
+      <button type="button" class="theme-opt" data-theme="night">
+        <span class="sw sw-night"></span>
+        <span class="theme-opt-tx"><b>밤하늘</b><i>모든 마음이 별이 되어 반짝이는 밤</i></span>
+      </button>
+      <button type="button" class="theme-opt" data-theme="lantern">
+        <span class="sw sw-lantern"></span>
+        <span class="theme-opt-tx"><b>풍등</b><i>강 위로 소원을 실어 보내는 등불</i></span>
+      </button>
+      <button type="button" class="theme-opt" data-theme="bubble">
+        <span class="sw sw-bubble"></span>
+        <span class="theme-opt-tx"><b>비눗방울</b><i>오로라 빛 밤하늘 아래, 영롱한 하트 방울</i></span>
+      </button>
+      <button type="button" class="theme-opt" data-theme="xmas">
+        <span class="sw sw-xmas"></span>
+        <span class="theme-opt-tx"><b>크리스마스</b><i>캄캄한 전시장 벽에 매달리는 오너먼트</i></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- lightbox -->
+<div class="veil" id="veil">
+  <div class="lightbox" id="lightboxInner"></div>
+</div>
+
+<!-- story -->
+<div class="story" id="story">
+  <div class="bars" id="storyBars"></div>
+  <div class="head">
+    <span class="ti">이야기로 보기</span>
+    <button class="closeX2" id="closeStory" aria-label="닫기">✕</button>
+  </div>
+  <div id="storySlides"></div>
+  <div class="zones"><span id="zonePrev"></span><span id="zoneNext"></span></div>
+</div>
+
+<!-- submit sheet -->
+<div class="sheet-veil" id="sheetVeil">
+  <form class="sheet" id="sheetForm">
+    <h3>마음 하나를 띄워주세요</h3>
+    <p class="lede">사진, 영상, 낙서, 혹은 짧은 글귀로 — 당신의 사랑을 공간에 남겨주세요. 바로 전시 공간에 함께 떠오릅니다.</p>
+
+    <div class="field">
+      <label>형식</label>
+      <div class="chips" id="typeChips">
+        <button type="button" class="chip on" data-type="photo">사진</button>
+        <button type="button" class="chip" data-type="video">영상</button>
+        <button type="button" class="chip" data-type="drawing">낙서</button>
+        <button type="button" class="chip" data-type="text">글귀만</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>모양 <span style="text-transform:none;letter-spacing:0">(크리스마스 테마에서 이 모양으로 보여요)</span></label>
+      <div class="chips" id="shapeChips">
+        <button type="button" class="chip on" data-shape="ornament">오너먼트</button>
+        <button type="button" class="chip" data-shape="cane">지팡이</button>
+        <button type="button" class="chip" data-shape="sock">양말</button>
+        <button type="button" class="chip" data-shape="tree">미니트리</button>
+        <button type="button" class="chip" data-shape="snowman">눈사람</button>
+        <button type="button" class="chip" data-shape="face">얼굴</button>
+        <button type="button" class="chip" data-shape="gift">선물상자</button>
+      </div>
+    </div>
+
+    <div class="field" id="fileField">
+      <label>파일</label>
+      <div class="upload-row">
+        <label class="upload-btn" id="uploadLabel" for="fileInput">파일 선택…</label>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+    </div>
+
+    <div class="field" id="drawField" style="display:none">
+      <label>낙서</label>
+      <div class="draw-row" id="drawRow">
+        <button type="button" class="upload-btn" id="openDrawPad">화면에 그리기…</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="capLabel">문구 / 짧은 기억</label>
+      <textarea id="capInput" maxlength="220" placeholder="그 사람, 그 순간을 떠올리게 하는 한마디를 적어주세요."></textarea>
+    </div>
+
+    <div class="field">
+      <label>누구를 향한 사랑인가요</label>
+      <div class="chips" id="relChips">
+        <button type="button" class="chip on" data-rel="가족">가족</button>
+        <button type="button" class="chip" data-rel="연인">연인</button>
+        <button type="button" class="chip" data-rel="친구">친구</button>
+        <button type="button" class="chip" data-rel="반려동물">반려동물</button>
+        <button type="button" class="chip" data-rel="나 자신">나 자신</button>
+        <button type="button" class="chip" data-rel="기타">기타</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" type="submit">띄우기</button>
+    <div class="toast" id="toast"></div>
+  </form>
+</div>
+
+<!-- drawing pad: opened from the submit sheet when "낙서" is chosen -->
+<div class="draw-screen" id="drawScreen">
+  <div class="draw-head">
+    <span class="t">낙서로 마음 그리기</span>
+    <button class="ghostbtn" id="drawCancel">닫기</button>
+  </div>
+  <div class="draw-stage">
+    <canvas id="drawCanvas"></canvas>
+  </div>
+  <div class="draw-tools">
+    <div class="draw-row2">
+      <div class="swatches" id="drawSwatches">
+        <button type="button" class="sw on" data-c="#3E2517" style="--c:#3E2517" aria-label="잉크색"></button>
+        <button type="button" class="sw" data-c="#B8573A" style="--c:#B8573A" aria-label="로즈색"></button>
+        <button type="button" class="sw" data-c="#D1572E" style="--c:#D1572E" aria-label="테라코타색"></button>
+        <button type="button" class="sw" data-c="#DD9F3C" style="--c:#DD9F3C" aria-label="금색"></button>
+        <button type="button" class="sw" data-c="#4F7D6E" style="--c:#4F7D6E" aria-label="세이지색"></button>
+      </div>
+      <div class="widths" id="drawWidths">
+        <button type="button" class="wd" data-w="2">얇게</button>
+        <button type="button" class="wd on" data-w="4">보통</button>
+        <button type="button" class="wd" data-w="8">굵게</button>
+      </div>
+    </div>
+    <div class="draw-actions">
+      <button type="button" class="ghostbtn" id="drawUndo">되돌리기</button>
+      <button type="button" class="ghostbtn" id="drawClear">전체 지우기</button>
+      <button type="button" class="submit-btn" id="drawDone">그리기 완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- admin password gate -->
+<div class="pin-screen" id="pinScreen">
+  <div class="pin-box" id="pinBox">
+    <div class="pin-ttl">관리자 모드</div>
+    <p class="pin-sub">비밀번호를 입력하세요</p>
+    <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="16">
+    <div class="pin-err" id="pinErr">비밀번호가 틀렸어요. 다시 시도해 주세요.</div>
+    <div class="pin-actions">
+      <button type="button" class="ghostbtn" id="pinCancel">닫기</button>
+      <button type="button" class="submit-btn" id="pinSubmit">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- admin screen: fully separate from the participant experience above -->
+<div class="admin-screen" id="adminScreen">
+  <div class="admin-head">
+    <div class="ttl"><b>관리자 모드</b><span>참여자에게는 보이지 않는 화면이에요</span></div>
+    <button class="back" id="closeAdmin">참여자 화면으로 나가기</button>
+  </div>
+  <div class="admin-body">
+    <div class="stat-row">
+      <div class="stat-tile"><b id="statLive">0</b><span>지금 떠 있는 마음</span></div>
+      <div class="stat-tile warn"><b id="statPending">0</b><span>보류 중</span></div>
+      <div class="stat-tile"><b id="statTotal">0</b><span>관객 제출 누적</span></div>
+    </div>
+    <div class="admin-section">
+      <h4>보류함 <span class="cnt" id="pendCount">0</span></h4>
+      <div class="admin-list" id="pendList"></div>
+    </div>
+    <div class="admin-section">
+      <h4>공개 중인 마음</h4>
+      <div class="admin-list" id="liveList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- seed / example content (always shown, clearly marked) ----------
+  // painterly color-field placeholders — like abstract oil swatches standing
+  // in for a photo not yet uploaded, not dead black rectangles
+  var GRADS = [
+    "linear-gradient(150deg,#C1623A,#7A3620)",
+    "linear-gradient(150deg,#9C5A72,#5C2F42)",
+    "linear-gradient(150deg,#5E7A5C,#33402F)",
+    "linear-gradient(150deg,#C79A42,#7A5A1E)",
+    "linear-gradient(150deg,#7A4A56,#452530)",
+    "linear-gradient(150deg,#45707A,#243A40)"
+  ];
+  var seed = [
+    {id:"s1",type:"text",caption:"엄마가 끓여주던 미역국 냄새가 나던 아침, 그게 사랑인 줄도 몰랐다.",relation:"가족",bg:GRADS[0],seed:true,createdAt:"2026-08-01"},
+    {id:"s2",type:"photo",bg:GRADS[1],caption:"8년째 같은 자리, 같은 의자에서 마주 앉은 저녁",relation:"연인",seed:true,createdAt:"2026-08-03"},
+    {id:"s3",type:"text",caption:"전화도 안 하면서 10년째 친구인 게 신기해. 그래도 돼서 좋다.",relation:"친구",bg:GRADS[2],seed:true,createdAt:"2026-08-05"},
+    {id:"s4",type:"photo",bg:GRADS[3],caption:"산책 나가자는 말에 제일 먼저 꼬리 흔드는 아이",relation:"반려동물",seed:true,createdAt:"2026-08-07"},
+    {id:"s5",type:"text",caption:"거울 보고 처음으로 “오늘도 애썼다”고 말해준 날.",relation:"나 자신",bg:GRADS[4],seed:true,createdAt:"2026-08-09"},
+    {id:"s6",type:"photo",bg:GRADS[5],caption:"공항 출국장, 뒤도 안 돌아보고 손만 흔들던 뒷모습",relation:"가족",seed:true,createdAt:"2026-08-11"},
+    {id:"s7",type:"text",caption:"그럼에도 불구하고, 다시 사랑하기로 했다.",relation:"기타",bg:GRADS[0],seed:true,createdAt:"2026-08-13"},
+    {id:"s8",type:"drawing",caption:"급하게 그린 하트 하나",relation:"연인",bg:GRADS[1],seed:true,createdAt:"2026-08-15",
+      strokes:["#E9B9AE|0.016|0.50,0.74 0.37,0.64 0.26,0.52 0.30,0.40 0.42,0.38 0.50,0.45 0.58,0.38 0.70,0.40 0.74,0.52 0.63,0.64 0.50,0.74"]}
+  ];
+
+  var SIZES = ["sz-s","sz-m","sz-l","sz-m","sz-s","sz-l","sz-m"];
+  var REL_SET = ["가족","연인","친구","반려동물","나 자신","기타"];
+  var BLANK_WORDS = ["사랑","그리움","용기","당신","오늘","우리"];
+  // which ornament silhouette a post takes under the 크리스마스 theme —
+  // picked at submit time (#shapeChips); ignored by every other theme
+  var XMAS_SHAPES = ["ornament","cane","sock","tree","snowman","face","gift"];
+
+  // ---------- state ----------
+  var items = seed.slice();     // approved, shown in canvas/story
+  var renderedIds = {};
+  var db=null, assets=null, user=null, canEdit=false, viewerId=null;
+  var unsubApproved=null, unsubPending=null;
+  var storyList = [], storyIdx = 0, storyTimer=null, storyDur=4600;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- design theme: picked once, remembered per browser ----------
+  var THEME_KEY='beonjim_theme';
+  var currentTheme='default';
+  try{
+    var savedTheme=localStorage.getItem(THEME_KEY);
+    if(savedTheme==='night' || savedTheme==='lantern' || savedTheme==='bubble' || savedTheme==='xmas') currentTheme=savedTheme;
+  } catch(e){}
+  if(currentTheme!=='default') document.documentElement.setAttribute('data-theme', currentTheme);
+
+  var canvas=document.getElementById('canvas');
+  var emptyHint=document.getElementById('emptyHint');
+
+  function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+
+  // ---------- participation QR: always-on, points at this same page so
+  // anyone standing in front of the gallery screen can open the submit
+  // sheet on their own phone ----------
+  (function(){
+    var box=document.getElementById('qrBox');
+    if(!box) return;
+    try{
+      if(typeof QRCode === 'function'){
+        new QRCode(box, {
+          text: location.href, width:104, height:104,
+          colorDark:'#000000', colorLight:'#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        box.textContent='QR';
+      }
+    } catch(e){ box.textContent='QR'; }
+  })();
+
+  // ---------- ambient glow field: the "room" this gallery lives in — soft
+  // drifting embers by default, twinkling stars for the night-sky theme,
+  // warm bokeh for the lantern theme. Rebuilt whenever the theme changes. ----------
+  var glowOrbs=[], glowW=0, glowH=0;
+  var glowCanvas=document.getElementById('glowfield');
+  var glowCtx=glowCanvas.getContext('2d');
+  var glowDpr=Math.min(2,window.devicePixelRatio||1);
+  var BLOB_COLORS=['rgba(209,87,46,', 'rgba(184,87,58,', 'rgba(221,159,60,', 'rgba(79,125,110,'];
+  var STAR_COLORS=['rgba(255,255,255,', 'rgba(210,225,255,', 'rgba(255,240,210,'];
+  var SOAP_COLORS=['rgba(140,255,210,', 'rgba(170,200,255,', 'rgba(255,170,230,', 'rgba(255,255,255,'];
+
+  function resizeGlow(){
+    glowW=glowCanvas.clientWidth||window.innerWidth; glowH=glowCanvas.clientHeight||window.innerHeight;
+    glowCanvas.width=Math.round(glowW*glowDpr); glowCanvas.height=Math.round(glowH*glowDpr);
+    glowCtx.setTransform(glowDpr,0,0,glowDpr,0,0);
+  }
+  function makeBlob(){
+    return {
+      star:false,
+      x:Math.random()*glowW, y:glowH+Math.random()*glowH*0.4,
+      r:70+Math.random()*130,
+      c:BLOB_COLORS[Math.floor(Math.random()*BLOB_COLORS.length)],
+      a:0.1+Math.random()*0.14,
+      vy:-(6+Math.random()*10), // px per second, drifting up
+      sway:Math.random()*Math.PI*2, swaySpeed:0.15+Math.random()*0.2, swayAmp:16+Math.random()*26,
+      life:0, maxLife:26+Math.random()*18
+    };
+  }
+  function makeStar(){
+    return {
+      star:true,
+      x:Math.random()*glowW, y:Math.random()*glowH*0.92,
+      r:1+Math.random()*2.2,
+      c:STAR_COLORS[Math.floor(Math.random()*STAR_COLORS.length)],
+      a:0.35+Math.random()*0.5,
+      phase:Math.random()*Math.PI*2, twinkleSpeed:0.4+Math.random()*0.8
+    };
+  }
+  function makeAmbientBubble(){
+    return {
+      soap:true,
+      x:Math.random()*glowW, y:glowH+Math.random()*glowH*0.3,
+      r:6+Math.random()*15,
+      c:SOAP_COLORS[Math.floor(Math.random()*SOAP_COLORS.length)],
+      a:0.14+Math.random()*0.2,
+      vy:-(9+Math.random()*15),
+      sway:Math.random()*Math.PI*2, swaySpeed:0.2+Math.random()*0.3, swayAmp:10+Math.random()*22,
+      life:0, maxLife:16+Math.random()*12
+    };
+  }
+  function makeSnow(){
+    return {
+      snow:true,
+      x:Math.random()*glowW, y:-Math.random()*glowH*0.3,
+      r:1.6+Math.random()*2.8,
+      a:0.5+Math.random()*0.4,
+      vy:14+Math.random()*20, // downward, unlike every other particle type
+      sway:Math.random()*Math.PI*2, swaySpeed:0.25+Math.random()*0.35, swayAmp:12+Math.random()*24
+    };
+  }
+  function rebuildGlowOrbs(){
+    glowOrbs=[];
+    // phones struggle with a canvas full of gradient-filled particles every
+    // frame on top of everything else the page is animating — halve the
+    // counts below ~640px regardless of the `isNarrow` layout flag (which
+    // isn't assigned yet the first time this runs)
+    var mobileCut = window.innerWidth <= 640 ? 0.5 : 1;
+    if(currentTheme==='night'){
+      var n = Math.round((reduceMotion ? 40 : 80)*mobileCut);
+      for(var i=0;i<n;i++) glowOrbs.push(makeStar());
+    } else if(currentTheme==='bubble'){
+      var m = Math.round((reduceMotion ? 10 : 22)*mobileCut);
+      for(var k=0;k<m;k++){ var sb=makeAmbientBubble(); sb.y=Math.random()*glowH; sb.life=Math.random()*sb.maxLife; glowOrbs.push(sb); }
+    } else if(currentTheme==='xmas'){
+      var s = Math.round((reduceMotion ? 20 : 46)*mobileCut);
+      for(var p=0;p<s;p++){ var sn=makeSnow(); sn.y=Math.random()*glowH; glowOrbs.push(sn); }
+    } else {
+      var c = Math.round((reduceMotion ? 8 : 16)*mobileCut);
+      for(var j=0;j<c;j++){ var o=makeBlob(); o.y=Math.random()*glowH; o.life=Math.random()*o.maxLife; glowOrbs.push(o); }
+    }
+  }
+  resizeGlow();
+  window.addEventListener('resize', resizeGlow);
+  rebuildGlowOrbs();
+
+  function blobFade(life, maxLife){
+    // fade in over the first second, out over the last
+    var t=life/maxLife;
+    return t<0.08 ? t/0.08 : (t>0.85 ? Math.max(0,(1-t)/0.15) : 1);
+  }
+  var glowLast=null;
+  function glowTick(now){
+    if(glowLast===null) glowLast=now;
+    var dt=Math.min(0.06,(now-glowLast)/1000); glowLast=now;
+    glowCtx.clearRect(0,0,glowW,glowH);
+    glowOrbs.forEach(function(o){
+      if(o.star){
+        if(!reduceMotion) o.phase += o.twinkleSpeed*dt;
+        var ta = o.a * (0.45 + 0.55*Math.max(0, Math.sin(o.phase)));
+        var sg=glowCtx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*4);
+        sg.addColorStop(0, o.c+ta+')');
+        sg.addColorStop(1, o.c+'0)');
+        glowCtx.fillStyle=sg;
+        glowCtx.beginPath(); glowCtx.arc(o.x,o.y,o.r*4,0,Math.PI*2); glowCtx.fill();
+        return;
+      }
+      if(o.soap){
+        if(!reduceMotion){
+          o.life+=dt; o.y+=o.vy*dt; o.sway+=o.swaySpeed*dt;
+          if(o.life>o.maxLife || o.y< -o.r*2){ Object.assign(o, makeAmbientBubble()); o.y=glowH+o.r; }
+        }
+        var sfade=blobFade(o.life,o.maxLife);
+        var sx=o.x+Math.sin(o.sway)*o.swayAmp;
+        glowCtx.save();
+        glowCtx.globalAlpha=o.a*sfade;
+        glowCtx.strokeStyle='rgba(255,255,255,.85)';
+        glowCtx.lineWidth=1.1;
+        glowCtx.beginPath(); glowCtx.arc(sx,o.y,o.r,0,Math.PI*2); glowCtx.stroke();
+        glowCtx.fillStyle=o.c+'.3)';
+        glowCtx.beginPath(); glowCtx.arc(sx,o.y,o.r,0,Math.PI*2); glowCtx.fill();
+        glowCtx.fillStyle='rgba(255,255,255,.95)';
+        glowCtx.beginPath(); glowCtx.arc(sx-o.r*0.35,o.y-o.r*0.35,o.r*0.22,0,Math.PI*2); glowCtx.fill();
+        glowCtx.restore();
+        return;
+      }
+      if(o.snow){
+        if(!reduceMotion){
+          o.y+=o.vy*dt; o.sway+=o.swaySpeed*dt;
+          if(o.y>glowH+o.r){ Object.assign(o, makeSnow()); o.y=-o.r; }
+        }
+        var nx=o.x+Math.sin(o.sway)*o.swayAmp;
+        glowCtx.save();
+        glowCtx.globalAlpha=o.a;
+        glowCtx.fillStyle='rgba(255,255,255,.95)';
+        glowCtx.beginPath(); glowCtx.arc(nx,o.y,o.r,0,Math.PI*2); glowCtx.fill();
+        glowCtx.restore();
+        return;
+      }
+      if(!reduceMotion){
+        o.life+=dt;
+        o.y+=o.vy*dt;
+        o.sway+=o.swaySpeed*dt;
+        if(o.life>o.maxLife || o.y< -o.r*2){
+          Object.assign(o, makeBlob());
+          o.y=glowH+o.r;
+        }
+      }
+      var fade=blobFade(o.life,o.maxLife);
+      var x=o.x+Math.sin(o.sway)*o.swayAmp;
+      var g=glowCtx.createRadialGradient(x,o.y,0,x,o.y,o.r);
+      g.addColorStop(0, o.c+(o.a*fade)+')');
+      g.addColorStop(1, o.c+'0)');
+      glowCtx.fillStyle=g;
+      glowCtx.beginPath(); glowCtx.arc(x,o.y,o.r,0,Math.PI*2); glowCtx.fill();
+    });
+    if(!reduceMotion) requestAnimationFrame(glowTick);
+  }
+  requestAnimationFrame(glowTick);
+
+  // wish-boats for the 풍등 theme — built once, shown only while that theme is active
+  (function(){
+    var wrap=document.getElementById('boats');
+    var n=6;
+    for(var i=0;i<n;i++){
+      var b=document.createElement('div'); b.className='boat';
+      var dur=34+Math.random()*24;
+      b.style.left=(Math.random()*100)+'%';
+      b.style.bottom=(Math.random()*60)+'%';
+      b.style.animationDuration=dur.toFixed(1)+'s';
+      b.style.animationDelay=(-Math.random()*dur).toFixed(1)+'s';
+      wrap.appendChild(b);
+    }
+  })();
+
+  // fairy lights for the 크리스마스 theme — built once, shown only while
+  // that theme is active, same pattern as the wish-boats above
+  (function(){
+    var wrap=document.getElementById('lights');
+    var colors=['#D1432F','#6FBB96','#E8C77A','#F3F6F1'];
+    var n=22;
+    for(var i=0;i<n;i++){
+      var b=document.createElement('div'); b.className='bulb';
+      b.style.left=((i+0.5)/n*100).toFixed(2)+'%';
+      b.style.setProperty('--bc', colors[i%colors.length]+'99');
+      b.style.background=colors[i%colors.length];
+      b.style.animationDelay=(-Math.random()*2.4).toFixed(2)+'s';
+      wrap.appendChild(b);
+    }
+  })();
+
+  // ---------- blank word cycle ----------
+  (function(){
+    var el=document.getElementById('blankWord'), i=0;
+    if(reduceMotion) return;
+    setInterval(function(){
+      i=(i+1)%BLANK_WORDS.length;
+      el.style.opacity=0;
+      setTimeout(function(){ el.textContent='['+BLANK_WORDS[i]+']'; el.style.opacity=1; },260);
+    },3400);
+    el.style.transition='opacity .26s ease';
+  })();
+
+  // ---------- canvas rendering ----------
+  function randIn(a,b){ return a+Math.random()*(b-a); }
+
+  // loose grid of anchor points, shuffled once, reused in rotation so
+  // bubbles spread out instead of clustering when count is small.
+  // narrow (phone) viewports get fewer, wider-spaced columns so cards don't pile up.
+  var isNarrow = window.innerWidth <= 640;
+  var SLOT_COLS = isNarrow ? [20,48,72] : [14,30,46,62,78,88];
+  var SLOT_ROWS = isNarrow ? [14,27,40,53,66,79,90] : [22,40,58,76];
+  var SLOTS=[];
+  SLOT_ROWS.forEach(function(ry,ri){ SLOT_COLS.forEach(function(rx,ci){
+    if((ri+ci)%2===0 || SLOTS.length<SLOT_COLS.length*SLOT_ROWS.length) SLOTS.push([rx,ry]);
+  })});
+  (function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } })(SLOTS);
+  var slotCursor=0;
+  var jitterX = isNarrow ? 3 : 4;
+
+  function nextSlot(){
+    var s=SLOTS[slotCursor % SLOTS.length]; slotCursor++;
+    return [ s[0]+randIn(-jitterX,jitterX), s[1]+randIn(-5,5) ];
+  }
+
+  function bubbleNode(it){
+    var b=document.createElement('div');
+    b.className='bubble '+SIZES[Math.floor(Math.random()*SIZES.length)];
+    var pos=nextSlot();
+    b.style.left=pos[0]+'%';
+    b.style.top=pos[1]+'%';
+    b.dataset.id=it.id;
+
+    var card=document.createElement('div'); card.className='card';
+    card.style.borderRadius=randomBlob();
+    card.style.setProperty('--tdelay', (-Math.random()*4).toFixed(2)+'s'); // desyncs the night/lantern twinkle-flicker
+    card.classList.add('star-v'+(1+Math.floor(Math.random()*3))); // which sparkle silhouette, for the 밤하늘 theme
+    card.classList.add('xshape-'+(XMAS_SHAPES.indexOf(it.shape)>=0 ? it.shape : 'ornament')); // which ornament silhouette, for 크리스마스
+    card.classList.add('xmas-c'+(1+Math.floor(Math.random()*4))); // which of the 4 bold colours, for 크리스마스
+    if(it.type==='text'){
+      var note=document.createElement('div'); note.className='note';
+      note.style.setProperty('--bg', it.bg||GRADS[0]);
+      var q=document.createElement('q'); q.textContent=it.caption; note.appendChild(q);
+      card.appendChild(note);
+      var cap=document.createElement('div'); cap.className='cap'; cap.textContent=it.relation||'';
+      card.appendChild(cap);
+    } else {
+      var ph=document.createElement('div'); ph.className='ph';
+      ph.style.setProperty('--bg', it.bg||GRADS[0]);
+      if(it.url){
+        if(it.type==='video'){
+          var v=document.createElement('video'); v.src=it.url; v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true;
+          ph.innerHTML=''; ph.appendChild(v);
+        } else {
+          var img=document.createElement('img'); img.src=it.url; img.alt=''; img.style.cssText='width:100%;height:100%;object-fit:cover;position:absolute;inset:0';
+          ph.appendChild(img);
+        }
+      }
+      var tag=document.createElement('span'); tag.className='tag'; tag.textContent=it.relation||'';
+      ph.appendChild(tag);
+      if(it.seed){ var sm=document.createElement('span'); sm.className='seedmark'; sm.textContent='예시'; ph.appendChild(sm); }
+      card.appendChild(ph);
+      // caption rides as its own speech bubble above the photo/video/drawing, not a footer bar
+      if(it.caption){
+        var sp=document.createElement('div'); sp.className='speech';
+        var rot=randIn(-6,6).toFixed(1), leftOff=randIn(-10,30).toFixed(0);
+        sp.style.cssText='transform:rotate('+rot+'deg);left:'+leftOff+'px';
+        sp.textContent=it.caption;
+        b.appendChild(sp);
+      }
+    }
+    b.appendChild(card);
+    b.addEventListener('click', function(){
+      if(b._justDragged){ b._justDragged=false; return; }
+      openLightbox(it);
+    });
+    makeDraggable(b);
+    return b;
+  }
+
+  // ---------- ambient drift: bubbles wander the canvas on their own, slowly and
+  // aimlessly, pausing only while a hand is actually dragging them ----------
+  var floaters = [];
+
+  // a soft, irregular "cloud" outline — never a hard rectangle
+  function randomBlob(){
+    function p(){ return 34+Math.round(Math.random()*32); }
+    return p()+'% '+p()+'% '+p()+'% '+p()+'% / '+p()+'% '+p()+'% '+p()+'% '+p()+'%';
+  }
+
+  function makeFloater(el, x, y){
+    var now=performance.now();
+    return {
+      el:el, x:x, y:y,
+      vx:randIn(-0.3,0.3), vy:randIn(-0.2,0.2),
+      tvx:0, tvy:0,
+      rot:randIn(-3,3), rotV:randIn(-0.12,0.12),
+      nextTurnAt: now+randIn(600,2200),
+      nextMorphAt: now+randIn(3000,7000),
+      dragging:false,
+      focusUntil:0, focusX:0, focusY:0
+    };
+  }
+
+  // left/top (unlike transform) trigger a real layout reflow on every
+  // update, for every floating card, every frame — fine on desktop, but on
+  // a phone with a dozen-plus cards it's the single biggest cost on the
+  // page. Updating every other frame instead of every frame halves that
+  // cost; dt (measured from real elapsed time since the last PROCESSED
+  // frame, not skipped ones) keeps the drift speed itself unchanged.
+  var FLOAT_SKIP = window.innerWidth <= 640 ? 2 : 1;
+  var floatFrameCount = 0;
+  function floatTick(now){
+    floatFrameCount++;
+    if(!reduceMotion && (floatFrameCount % FLOAT_SKIP === 0)){
+      var dt = Math.min(0.05, floatTick._last ? (now-floatTick._last)/1000 : 0.016);
+      floatTick._last = now;
+      var ease = 1 - Math.pow(0.001, dt);
+      var minX=4, maxX=96, minY=6, maxY=94;
+      floaters.forEach(function(f){
+        if(f.dragging) return;
+        if(now < f.focusUntil){
+          // gathering toward a ring around a new arrival: steer at the target,
+          // slowing down the closer it gets (arrival), rather than a constant dash
+          var fdx=f.focusX-f.x, fdy=f.focusY-f.y;
+          var fdist=Math.sqrt(fdx*fdx+fdy*fdy);
+          var fspeed=Math.min(1.1, fdist*0.14);
+          if(fdist>0.4){ f.tvx=fdx/fdist*fspeed; f.tvy=fdy/fdist*fspeed; }
+          else { f.tvx=0; f.tvy=0; }
+        } else if(now > f.nextTurnAt){
+          var ang=randIn(0, Math.PI*2), speed=randIn(0.2,0.5);
+          f.tvx=Math.cos(ang)*speed; f.tvy=Math.sin(ang)*speed*0.65;
+          f.nextTurnAt = now + randIn(2200,4500);
+        }
+        f.vx += (f.tvx-f.vx)*ease;
+        f.vy += (f.tvy-f.vy)*ease;
+        f.x += f.vx*dt*6;
+        f.y += f.vy*dt*6;
+        if(f.x<minX){ f.x=minX; f.vx=Math.abs(f.vx); f.tvx=Math.abs(f.tvx); }
+        if(f.x>maxX){ f.x=maxX; f.vx=-Math.abs(f.vx); f.tvx=-Math.abs(f.tvx); }
+        if(f.y<minY){ f.y=minY; f.vy=Math.abs(f.vy); f.tvy=Math.abs(f.tvy); }
+        if(f.y>maxY){ f.y=maxY; f.vy=-Math.abs(f.vy); f.tvy=-Math.abs(f.tvy); }
+        f.rot += f.rotV*dt*8;
+        if(f.rot>4||f.rot<-4) f.rotV=-f.rotV;
+        f.el.style.left=f.x.toFixed(2)+'%';
+        f.el.style.top=f.y.toFixed(2)+'%';
+        f.el.style.transform='translate(-50%,-50%) rotate('+f.rot.toFixed(2)+'deg)';
+        if(now > f.nextMorphAt){
+          var cardEl=f.el.querySelector('.card');
+          if(cardEl) cardEl.style.borderRadius=randomBlob();
+          f.nextMorphAt = now + randIn(5000,9000);
+        }
+      });
+    }
+    requestAnimationFrame(floatTick);
+  }
+  if(!reduceMotion) requestAnimationFrame(floatTick);
+
+  // when something new arrives, nearby bubbles gently gather just outside a
+  // fixed ring around it — as if drawn closer out of curiosity — then ease to
+  // a stop there for a moment before drifting off on their own again. Each
+  // neighbor keeps roughly its own side of the ring (rather than everyone
+  // converging on the same point), plus a quick scale pulse so the moment reads.
+  var FOCUS_RING = 15;
+  function focusNeighborsOn(nx, ny, excludeEl){
+    if(reduceMotion) return;
+    var now=performance.now(), hit=0;
+    floaters.forEach(function(f){
+      if(f.el===excludeEl || f.dragging) return;
+      var dx=f.x-nx, dy=f.y-ny;
+      var dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist>1 && dist<60){
+        hit++;
+        var ang = dist>0.01 ? Math.atan2(dy,dx) : randIn(0,Math.PI*2);
+        f.focusX = nx + Math.cos(ang)*FOCUS_RING;
+        f.focusY = ny + Math.sin(ang)*FOCUS_RING;
+        f.focusUntil = now + randIn(2600,3400);
+        var cardEl = f.el.querySelector('.card');
+        if(cardEl){
+          cardEl.classList.remove('notice');
+          void cardEl.offsetWidth; // force reflow so the animation restarts even mid-pulse
+          cardEl.classList.add('notice');
+          clearTimeout(cardEl._noticeT);
+          cardEl._noticeT = setTimeout(function(){ cardEl.classList.remove('notice'); }, 750);
+        }
+      }
+    });
+    return hit;
+  }
+
+  // drag a floating bubble to rearrange it; a real drag (moved past a small
+  // threshold) suppresses the click that would otherwise open the lightbox,
+  // and pauses that bubble's own drift until it's let go
+  function makeDraggable(b){
+    var DRAG_MIN=6;
+    var active=false, moved=false, pid=null;
+    var startX=0, startY=0, startLeftPct=0, startTopPct=0, rect=null;
+
+    b.addEventListener('pointerdown', function(e){
+      if(e.pointerType==='mouse' && e.button!==0) return;
+      rect = canvas.getBoundingClientRect();
+      startX=e.clientX; startY=e.clientY;
+      startLeftPct=parseFloat(b.style.left)||0;
+      startTopPct=parseFloat(b.style.top)||0;
+      active=true; moved=false; pid=e.pointerId;
+      try{ b.setPointerCapture(pid); }catch(er){}
+    });
+    b.addEventListener('pointermove', function(e){
+      if(!active || e.pointerId!==pid) return;
+      var dx=e.clientX-startX, dy=e.clientY-startY;
+      if(!moved){
+        if(Math.sqrt(dx*dx+dy*dy) < DRAG_MIN) return;
+        moved=true; b.classList.add('dragging');
+        if(b._floater) b._floater.dragging=true;
+      }
+      e.preventDefault();
+      var pctX = startLeftPct + (dx/rect.width)*100;
+      var pctY = startTopPct + (dy/rect.height)*100;
+      pctX = Math.max(4, Math.min(96, pctX));
+      pctY = Math.max(6, Math.min(94, pctY));
+      b.style.left = pctX.toFixed(2)+'%';
+      b.style.top = pctY.toFixed(2)+'%';
+      if(b._floater){ b._floater.x=pctX; b._floater.y=pctY; }
+    });
+    function release(e){
+      if(!active || (pid!==null && e.pointerId!==undefined && e.pointerId!==pid)) return;
+      active=false;
+      if(moved){
+        b.classList.remove('dragging'); b._justDragged=true;
+        if(b._floater){
+          var f=b._floater;
+          f.vx=randIn(-0.3,0.3); f.vy=randIn(-0.2,0.2);
+          f.tvx=f.vx; f.tvy=f.vy;
+          f.nextTurnAt=performance.now()+randIn(1500,3000);
+          f.focusUntil=0;
+          f.dragging=false;
+        }
+      }
+      pid=null;
+    }
+    b.addEventListener('pointerup', release);
+    b.addEventListener('pointercancel', release);
+  }
+
+  // actual rendered width of the biggest size tier, read from a throwaway
+  // probe element so it always matches the CURRENT theme/viewport without
+  // duplicating any of the --w pixel values from the stylesheet here
+  function largestTierPx(){
+    var probe=document.createElement('div');
+    probe.className='bubble sz-l';
+    probe.style.cssText='position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;';
+    var card=document.createElement('div'); card.className='card';
+    probe.appendChild(card);
+    document.body.appendChild(probe);
+    var w=card.offsetWidth;
+    document.body.removeChild(probe);
+    return w;
+  }
+
+  // how long the "writing it out" / "drawing it out" preview should take —
+  // capped so a very long caption or a very elaborate drawing still reads as
+  // a quick fast-forward rather than the real time it actually took
+  function drawingReplayMs(it){
+    var raw=it.strokes||[], total=0;
+    raw.forEach(function(s){
+      var parts=String(s).split('|'); if(parts.length<3) return;
+      total += parts[2].split(' ').filter(Boolean).length;
+    });
+    if(total===0) return 0;
+    var budget=2200, acc=0;
+    raw.forEach(function(s){
+      var parts=String(s).split('|'); if(parts.length<3) return;
+      var n=parts[2].split(' ').filter(Boolean).length;
+      if(n<2) return;
+      acc += Math.max(160, Math.round((n/total)*budget));
+    });
+    return acc;
+  }
+
+  // brief close-up of HOW a freshly-arrived post was made: typed out
+  // character-by-character for a text post, redrawn stroke-by-stroke (reusing
+  // the same SVG replay the lightbox uses) for a drawing — photos/videos (and
+  // drawings without stroke data) just get a short beat so the enlarged
+  // moment still registers before it settles back down. Always calls done().
+  function runProcessReveal(it, cardEl, done){
+    if(reduceMotion){ done(); return; }
+    if(it.type==='text' && it.caption){
+      var note=cardEl.querySelector('.note'), q=note && note.querySelector('q');
+      if(!q){ done(); return; }
+      var full=it.caption, len=full.length;
+      var totalMs=Math.max(500, Math.min(2200, len*22));
+      var perChar=totalMs/Math.max(1,len);
+      var cursor=document.createElement('span');
+      cursor.className='typecursor'; cursor.textContent='▌';
+      q.textContent=''; note.appendChild(cursor);
+      var i=0;
+      var timer=setInterval(function(){
+        i++; q.textContent=full.slice(0,i);
+        if(i>=len){ clearInterval(timer); cursor.remove(); setTimeout(done,260); }
+      }, perChar);
+    } else if(it.type==='drawing' && it.strokes && it.strokes.length){
+      var ph=cardEl.querySelector('.ph');
+      var replayMs=drawingReplayMs(it);
+      if(!ph || replayMs===0){ done(); return; }
+      var savedHTML=ph.innerHTML;
+      ph.innerHTML=buildDrawingSVG(it);
+      setTimeout(function(){ ph.innerHTML=savedHTML; done(); }, replayMs+300);
+    } else {
+      setTimeout(done, 650); // photo/video/strokeless drawing — just a brief beat
+    }
+  }
+
+  // the enlarge-and-reveal held at dead center: grow to ~1.5x the biggest
+  // card on screen (regardless of this card's own size tier), hold there
+  // while runProcessReveal plays, then settle back to normal size. Split
+  // into two separately-driven Element.animate() calls (grow, then settle)
+  // instead of one continuous one, because the reveal in between needs the
+  // card to just sit at its grown size for a variable, content-dependent
+  // length of time — fill:'forwards' on the grow keeps it pinned there.
+  function playArrivalGrowAndReveal(it, cardEl, onDone){
+    if(reduceMotion || typeof cardEl.animate!=='function'){ onDone(); return; }
+    var ownPx=cardEl.offsetWidth || 1;
+    var targetPeakPx=largestTierPx()*1.5;
+    var jellyPeak=Math.max(1.3, Math.min(4, targetPeakPx/ownPx));
+    cardEl.classList.add('enter');
+    var sc=function(x,y){ return 'scale('+(jellyPeak*x).toFixed(3)+','+(jellyPeak*y).toFixed(3)+')'; };
+
+    var growDone=false;
+    function afterGrow(){
+      if(growDone) return; growDone=true;
+      runProcessReveal(it, cardEl, afterReveal);
+    }
+    var grow=cardEl.animate([
+      {opacity:0, transform:sc(0.14,0.11), offset:0},
+      {opacity:1, transform:sc(0.4,0.3),   offset:0.30},
+      {transform:sc(1.02,0.88), offset:0.65}, // the peak
+      {transform:sc(0.8,1.0),   offset:1}
+    ], {duration:480, easing:'linear', fill:'forwards'});
+    grow.onfinish=afterGrow; grow.oncancel=afterGrow;
+    setTimeout(afterGrow, 650);
+
+    var revealDone=false;
+    function afterReveal(){
+      if(revealDone) return; revealDone=true;
+      var cleaned=false;
+      function cleanup(){
+        if(cleaned) return; cleaned=true;
+        cardEl.style.opacity=''; cardEl.style.transform=''; cardEl.classList.remove('enter');
+        onDone();
+      }
+      var settle=cardEl.animate([
+        {transform:sc(0.8,1.0),        offset:0}, // continues exactly where grow's fill left off
+        {transform:'scale(1.16,0.9)',  offset:0.233},
+        {transform:'scale(0.91,1.1)',  offset:0.433},
+        {transform:'scale(1.06,0.96)', offset:0.633},
+        {transform:'scale(0.97,1.03)', offset:0.833},
+        {opacity:1, transform:'scale(1,1)', offset:1}
+      ], {duration:550, easing:'linear', fill:'none'});
+      settle.onfinish=cleanup; settle.oncancel=cleanup;
+      setTimeout(cleanup, 800);
+    }
+  }
+
+  function addToCanvas(it, animateIn){
+    if(renderedIds[it.id]) return;
+    renderedIds[it.id]=true;
+    var node=bubbleNode(it);
+    var cardEl=node.querySelector('.card');
+    // bubbleNode() already picked this post's real resting slot via nextSlot()
+    // and wrote it to node.style — remember it before overwriting for the intro
+    var targetX=parseFloat(node.style.left)||50, targetY=parseFloat(node.style.top)||50;
+
+    if(animateIn && !reduceMotion && typeof node.animate==='function'){
+      // rise up from off-screen bottom, dead center horizontally, then the
+      // grow/reveal/settle sequence runs once it arrives, and only THEN does
+      // it glide out to its real slot and join the ambient drift — the
+      // floater system drives left/top every frame, so it mustn't touch this
+      // node until the whole scripted intro is done with left/top itself
+      node.style.left='50%'; node.style.top='115%';
+      canvas.appendChild(node);
+      var rise=node.animate([
+        {left:'50%', top:'115%', offset:0},
+        {left:'50%', top:'50%',  offset:1}
+      ], {duration:820, easing:'cubic-bezier(.22,.9,.32,1)', fill:'forwards'});
+      var risen=false;
+      function afterRise(){
+        if(risen) return; risen=true;
+        node.style.left='50%'; node.style.top='50%';
+        focusNeighborsOn(50, 50, node); // the spectacle is here at center, not wherever it ends up later
+        playArrivalGrowAndReveal(it, cardEl, function(){
+          var settle=node.animate([
+            {left:'50%', top:'50%', offset:0},
+            {left:targetX+'%', top:targetY+'%', offset:1}
+          ], {duration:680, easing:'cubic-bezier(.3,.7,.3,1)', fill:'forwards'});
+          var landed=false;
+          function land(){
+            if(landed) return; landed=true;
+            node.style.left=targetX+'%'; node.style.top=targetY+'%';
+            var floater=makeFloater(node, targetX, targetY);
+            floaters.push(floater);
+            node._floater=floater;
+          }
+          settle.onfinish=land; settle.oncancel=land;
+          setTimeout(land, 900);
+        });
+      }
+      rise.onfinish=afterRise; rise.oncancel=afterRise;
+      setTimeout(afterRise, 1000);
+    } else {
+      // reduced motion, or no Element.animate support: skip all scripted
+      // motion and land straight in the real slot
+      node.style.left=targetX+'%'; node.style.top=targetY+'%';
+      canvas.appendChild(node);
+      var floater0=makeFloater(node, targetX, targetY);
+      floaters.push(floater0);
+      node._floater=floater0;
+      if(animateIn && !reduceMotion) focusNeighborsOn(targetX, targetY, node);
+    }
+    emptyHint.hidden = true;
+  }
+
+  function removeFromCanvas(id){
+    delete renderedIds[id];
+    var node=canvas.querySelector('[data-id="'+CSS.escape(id)+'"]');
+    if(node){
+      floaters = floaters.filter(function(f){ return f.el!==node; });
+      node.style.transition='opacity .4s ease'; node.style.opacity=0; setTimeout(function(){ node.remove(); },420);
+    }
+    items = items.filter(function(x){ return x.id!==id; });
+    if(items.length===0) emptyHint.hidden=false;
+  }
+
+  seed.forEach(function(it){ addToCanvas(it,false); });
+
+  // ---------- drawing replay (shared by lightbox + story) ----------
+  // strokes are stored compact: "color|width|x1,y1 x2,y2 ..." with x/y as 0..1 fractions
+  function buildDrawingSVG(it){
+    var raw=it.strokes||[], parsed=[], total=0;
+    raw.forEach(function(s){
+      var parts=String(s).split('|'); if(parts.length<3) return;
+      var color=parts[0], widthFrac=parseFloat(parts[1])||0.012;
+      var pts=parts[2].split(' ').filter(Boolean).map(function(pr){
+        var xy=pr.split(','); return [parseFloat(xy[0])*100, parseFloat(xy[1])*125];
+      });
+      if(pts.length<2) return;
+      total+=pts.length;
+      parsed.push({color:color,width:widthFrac*100,pts:pts});
+    });
+    if(parsed.length===0){
+      return it.url ? '<img src="'+esc(it.url)+'" alt="" style="width:100%;height:100%;object-fit:cover">' : '';
+    }
+    var budget=2200, acc=0, svg='<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid meet">';
+    parsed.forEach(function(s){
+      var share=s.pts.length/Math.max(1,total);
+      var dur=Math.max(160, Math.round(share*budget));
+      var delay=acc; acc+=dur;
+      var pointsStr=s.pts.map(function(p){ return p[0].toFixed(2)+','+p[1].toFixed(2); }).join(' ');
+      svg+='<polyline points="'+pointsStr+'" fill="none" stroke="'+esc(s.color)+'" stroke-width="'+s.width+'" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="strokeline" style="animation-duration:'+dur+'ms;animation-delay:'+delay+'ms"></polyline>';
+    });
+    svg+='</svg>';
+    return svg;
+  }
+
+  // ---------- lightbox ----------
+  var veil=document.getElementById('veil'), lbInner=document.getElementById('lightboxInner');
+  function openLightbox(it){
+    var mediaHtml;
+    if(it.type==='text'){
+      mediaHtml = '<div class="media" style="--bg:'+esc(it.bg||GRADS[0])+'"><q>'+esc(it.caption)+'</q></div>';
+    } else if(it.type==='drawing'){
+      mediaHtml = '<div class="media draw-wrap" style="--bg:var(--panel-2)">'+buildDrawingSVG(it)+'</div>';
+    } else if(it.type==='video' && it.url){
+      mediaHtml = '<div class="media" style="--bg:'+esc(it.bg||GRADS[0])+'"><video src="'+esc(it.url)+'" controls playsinline></video></div>';
+    } else if(it.url){
+      mediaHtml = '<div class="media" style="--bg:'+esc(it.bg||GRADS[0])+'"><img src="'+esc(it.url)+'" alt=""></div>';
+    } else {
+      mediaHtml = '<div class="media" style="--bg:'+esc(it.bg||GRADS[0])+'"></div>';
+    }
+    var adminHtml = adminUnlocked ? '<div class="admin"><button type="button" class="ghostbtn" id="lbDelete">이 마음 내리기</button></div>' : '';
+    var capLine = it.type!=='text' ? '<div class="cap2">'+esc(it.caption||'')+'</div>' : '';
+    lbInner.innerHTML =
+      '<button class="closeX" id="lbClose" aria-label="닫기">✕</button>'+
+      mediaHtml+
+      '<div class="meta">'+
+        '<div class="row"><span class="relchip">'+esc(it.relation||'')+'</span><span class="when">'+esc((it.createdAt||'').slice(0,10))+(it.seed?' · 예시 콘텐츠':'')+'</span></div>'+
+        capLine+
+        adminHtml+
+      '</div>';
+    veil.classList.add('show');
+    document.getElementById('lbClose').onclick=closeLightbox;
+    var delBtn=document.getElementById('lbDelete');
+    if(delBtn) delBtn.onclick=function(){ adminDelete(it); closeLightbox(); };
+  }
+  function closeLightbox(){ veil.classList.remove('show'); }
+  veil.addEventListener('click', function(e){ if(e.target===veil) closeLightbox(); });
+
+  // ---------- story mode ----------
+  var tabGallery=document.getElementById('tabGallery'), tabStory=document.getElementById('tabStory');
+  var story=document.getElementById('story'), storyBars=document.getElementById('storyBars'), storySlides=document.getElementById('storySlides');
+
+  function buildStory(){
+    storyList = items.slice();
+    storyBars.innerHTML=''; storySlides.innerHTML='';
+    story.classList.toggle('empty', storyList.length===0);
+    if(storyList.length===0){
+      storySlides.innerHTML='<div class="msg">아직 이야기가 비어있어요.<br>마음을 하나 띄워보면 여기서 재생돼요.</div>';
+      return;
+    }
+    storyList.forEach(function(it,i){
+      var bar=document.createElement('i'); bar.innerHTML='<b></b>'; storyBars.appendChild(bar);
+      var sl=document.createElement('div'); sl.className='slide'+(i===0?' on':'');
+      var inner;
+      if(it.type==='text'){
+        inner='<div class="frame" style="--bg:'+esc(it.bg||GRADS[0])+'"><q>'+esc(it.caption)+'</q></div>';
+      } else if(it.type==='drawing'){
+        inner='<div class="frame draw-wrap" style="--bg:var(--panel-2)">'+buildDrawingSVG(it)+'</div>';
+      } else if(it.type==='video' && it.url){
+        inner='<div class="frame" style="--bg:'+esc(it.bg||GRADS[0])+'"><video src="'+esc(it.url)+'" muted loop playsinline autoplay></video></div>';
+      } else if(it.url){
+        inner='<div class="frame" style="--bg:'+esc(it.bg||GRADS[0])+'"><img src="'+esc(it.url)+'" alt=""></div>';
+      } else {
+        inner='<div class="frame" style="--bg:'+esc(it.bg||GRADS[0])+'"></div>';
+      }
+      var cap = it.type!=='text' ? '<div class="cap">'+esc(it.caption||'')+'</div>' : '';
+      sl.innerHTML = inner + cap + '<div class="relchip2">'+esc(it.relation||'')+(it.seed?' · 예시':'')+'</div>';
+      storySlides.appendChild(sl);
+    });
+  }
+
+  function goStory(i, dir){
+    if(storyList.length===0) return;
+    storyIdx=(i+storyList.length)%storyList.length;
+    var slides=storySlides.querySelectorAll('.slide');
+    slides.forEach(function(s,n){ s.classList.toggle('on', n===storyIdx); });
+    var bars=storyBars.querySelectorAll('i');
+    bars.forEach(function(bar,n){
+      bar.classList.toggle('done', n<storyIdx);
+      var b=bar.querySelector('b');
+      b.style.transition='none'; b.style.right = n<=storyIdx? '0%':'100%';
+    });
+    if(!reduceMotion){
+      clearTimeout(storyTimer);
+      requestAnimationFrame(function(){
+        var curBar=bars[storyIdx]; if(!curBar) return;
+        var b=curBar.querySelector('b');
+        b.style.right='100%';
+        requestAnimationFrame(function(){ b.style.transition='right '+storyDur+'ms linear'; b.style.right='0%'; });
+      });
+      storyTimer=setTimeout(function(){ goStory(storyIdx+1); }, storyDur);
+    }
+  }
+
+  function openStory(){
+    buildStory();
+    story.classList.add('show');
+    tabStory.classList.add('on'); tabStory.setAttribute('aria-selected','true');
+    tabGallery.classList.remove('on'); tabGallery.setAttribute('aria-selected','false');
+    goStory(0);
+  }
+  function closeStory(){
+    story.classList.remove('show'); clearTimeout(storyTimer);
+    tabGallery.classList.add('on'); tabGallery.setAttribute('aria-selected','true');
+    tabStory.classList.remove('on'); tabStory.setAttribute('aria-selected','false');
+  }
+  tabStory.addEventListener('click', openStory);
+  tabGallery.addEventListener('click', closeStory);
+  document.getElementById('closeStory').addEventListener('click', closeStory);
+  document.getElementById('zoneNext').addEventListener('click', function(){ goStory(storyIdx+1); });
+  document.getElementById('zonePrev').addEventListener('click', function(){ goStory(storyIdx-1); });
+
+  // ---------- submit sheet ----------
+  var openSubmitBtn=document.getElementById('openSubmit'), sheetVeil=document.getElementById('sheetVeil'), sheetForm=document.getElementById('sheetForm');
+  var typeChips=document.getElementById('typeChips'), relChips=document.getElementById('relChips'), shapeChips=document.getElementById('shapeChips');
+  var fileField=document.getElementById('fileField'), fileInput=document.getElementById('fileInput'), uploadLabel=document.getElementById('uploadLabel');
+  var drawField=document.getElementById('drawField'), drawRow=document.getElementById('drawRow');
+  var capInput=document.getElementById('capInput'), capLabel=document.getElementById('capLabel'), submitBtn=document.getElementById('submitBtn'), toast=document.getElementById('toast');
+  var curType='photo', curRel='가족', curShape='ornament', curFile=null, curDrawStrokes=null;
+
+  function resetDrawPreview(){
+    drawRow.innerHTML = '<button type="button" class="upload-btn" id="openDrawPad">화면에 그리기…</button>';
+    document.getElementById('openDrawPad').addEventListener('click', openDrawPad);
+  }
+
+  function openSheet(){ sheetVeil.classList.add('show'); }
+  function closeSheet(){ sheetVeil.classList.remove('show'); }
+  openSubmitBtn.addEventListener('click', openSheet);
+  sheetVeil.addEventListener('click', function(e){ if(e.target===sheetVeil) closeSheet(); });
+
+  typeChips.addEventListener('click', function(e){
+    var btn=e.target.closest('.chip'); if(!btn) return;
+    curType=btn.dataset.type;
+    Array.prototype.forEach.call(typeChips.children,function(c){c.classList.toggle('on',c===btn)});
+    var isText = curType==='text', isDraw = curType==='drawing';
+    fileField.style.display = (isText || isDraw) ? 'none' : '';
+    drawField.style.display = isDraw ? '' : 'none';
+    fileInput.accept = curType==='video' ? 'video/*' : 'image/*';
+    capLabel.textContent = isText ? '글귀 (필수)' : '문구 · 짧은 설명';
+    curFile=null; fileInput.value=''; uploadLabel.textContent='파일 선택…'; uploadLabel.classList.remove('has');
+    curDrawStrokes=null; resetDrawPreview();
+  });
+  relChips.addEventListener('click', function(e){
+    var btn=e.target.closest('.chip'); if(!btn) return;
+    curRel=btn.dataset.rel;
+    Array.prototype.forEach.call(relChips.children,function(c){c.classList.toggle('on',c===btn)});
+  });
+  shapeChips.addEventListener('click', function(e){
+    var btn=e.target.closest('.chip'); if(!btn) return;
+    curShape=btn.dataset.shape;
+    Array.prototype.forEach.call(shapeChips.children,function(c){c.classList.toggle('on',c===btn)});
+    applyDrawShapeMask(); // live-update the draw pad's mask if it's open behind this sheet
+  });
+  fileInput.addEventListener('change', function(){
+    curFile=fileInput.files[0]||null;
+    uploadLabel.textContent = curFile ? curFile.name : '파일 선택…';
+    uploadLabel.classList.toggle('has', !!curFile);
+  });
+
+  // ---------- drawing pad ----------
+  var drawScreen=document.getElementById('drawScreen');
+  var drawCanvas=document.getElementById('drawCanvas'), dctx=null, drawRect=null;
+  var strokesRaw=[], curStroke=null, drawingNow=false;
+  var curColor='#3E2517', curWidth=4;
+
+  function setupDrawCanvas(){
+    drawRect=drawCanvas.getBoundingClientRect();
+    var dpr=window.devicePixelRatio||1;
+    drawCanvas.width=Math.max(1,Math.round(drawRect.width*dpr));
+    drawCanvas.height=Math.max(1,Math.round(drawRect.height*dpr));
+    dctx=drawCanvas.getContext('2d');
+    dctx.setTransform(dpr,0,0,dpr,0,0);
+    dctx.lineCap='round'; dctx.lineJoin='round';
+    redrawCanvas();
+  }
+  function redrawCanvas(){
+    if(!dctx || !drawRect) return;
+    dctx.clearRect(0,0,drawRect.width,drawRect.height);
+    strokesRaw.forEach(function(s){
+      dctx.strokeStyle=s.color; dctx.lineWidth=s.width;
+      dctx.beginPath();
+      s.pts.forEach(function(p,i){
+        var X=p[0]*drawRect.width, Y=p[1]*drawRect.height;
+        if(i===0) dctx.moveTo(X,Y); else dctx.lineTo(X,Y);
+      });
+      dctx.stroke();
+    });
+  }
+  function ptFrom(e){
+    var x=(e.clientX-drawRect.left)/drawRect.width, y=(e.clientY-drawRect.top)/drawRect.height;
+    return [Math.max(0,Math.min(1,x)), Math.max(0,Math.min(1,y))];
+  }
+  drawCanvas.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try{ drawCanvas.setPointerCapture(e.pointerId); }catch(er){}
+    var p=ptFrom(e);
+    curStroke={color:curColor,width:curWidth,pts:[p]};
+    drawingNow=true;
+    dctx.strokeStyle=curColor; dctx.lineWidth=curWidth;
+    dctx.beginPath(); dctx.moveTo(p[0]*drawRect.width,p[1]*drawRect.height);
+  });
+  drawCanvas.addEventListener('pointermove', function(e){
+    if(!drawingNow) return;
+    e.preventDefault();
+    var p=ptFrom(e);
+    var last=curStroke.pts[curStroke.pts.length-1];
+    var dx=p[0]-last[0], dy=p[1]-last[1];
+    if(Math.sqrt(dx*dx+dy*dy) < 0.004) return;
+    curStroke.pts.push(p);
+    dctx.lineTo(p[0]*drawRect.width,p[1]*drawRect.height); dctx.stroke();
+    dctx.beginPath(); dctx.moveTo(p[0]*drawRect.width,p[1]*drawRect.height);
+  });
+  function endStroke(){
+    if(!drawingNow) return;
+    drawingNow=false;
+    if(curStroke && curStroke.pts.length>1) strokesRaw.push(curStroke);
+    curStroke=null;
+  }
+  drawCanvas.addEventListener('pointerup', endStroke);
+  drawCanvas.addEventListener('pointercancel', endStroke);
+  drawCanvas.addEventListener('pointerleave', function(){ if(drawingNow) endStroke(); });
+
+  document.getElementById('drawSwatches').addEventListener('click', function(e){
+    var btn=e.target.closest('.sw'); if(!btn) return;
+    curColor=btn.dataset.c;
+    Array.prototype.forEach.call(document.getElementById('drawSwatches').children,function(c){c.classList.toggle('on',c===btn)});
+  });
+  document.getElementById('drawWidths').addEventListener('click', function(e){
+    var btn=e.target.closest('.wd'); if(!btn) return;
+    curWidth=parseFloat(btn.dataset.w)||4;
+    Array.prototype.forEach.call(document.getElementById('drawWidths').children,function(c){c.classList.toggle('on',c===btn)});
+  });
+  document.getElementById('drawUndo').addEventListener('click', function(){ strokesRaw.pop(); redrawCanvas(); });
+  document.getElementById('drawClear').addEventListener('click', function(){ strokesRaw=[]; redrawCanvas(); });
+  document.getElementById('drawCancel').addEventListener('click', closeDrawPad);
+
+  // the draw pad shows the currently-picked #shapeChips shape as a live
+  // mask over the canvas, so decorating a shape (candy cane, stocking, ...)
+  // reads as drawing INSIDE that silhouette, like the reference video —
+  // purely a clip-path on the canvas element itself; the stroke data
+  // recorded underneath is unaffected, same fraction-of-canvas coordinates
+  // every other drawing already uses, so lightbox/story replay needs no change
+  var XMAS_SHAPE_CLIP = {
+    ornament:'url(#ornamentClip)', cane:'url(#xmasCaneClip)', sock:'url(#xmasSockClip)',
+    tree:'url(#xmasTreeClip)', snowman:'url(#xmasSnowmanClip)', face:'url(#xmasFaceClip)', gift:'url(#xmasGiftClip)'
+  };
+  function applyDrawShapeMask(){
+    drawCanvas.style.clipPath = XMAS_SHAPE_CLIP[curShape] || XMAS_SHAPE_CLIP.ornament;
+  }
+
+  function openDrawPad(){
+    drawScreen.classList.add('show');
+    applyDrawShapeMask();
+    requestAnimationFrame(function(){ setupDrawCanvas(); });
+  }
+  function closeDrawPad(){ drawScreen.classList.remove('show'); }
+
+  document.getElementById('drawDone').addEventListener('click', function(){
+    if(strokesRaw.length===0){ closeDrawPad(); return; }
+    drawCanvas.toBlob(function(blob){
+      if(!blob) return;
+      curFile = blob;
+      var cw = drawRect ? drawRect.width : 340;
+      curDrawStrokes = strokesRaw.map(function(s){
+        var wf = s.width / cw; // stroke width as a fraction of canvas width, so replay scales correctly on any device
+        return s.color+'|'+wf.toFixed(4)+'|'+s.pts.map(function(p){ return p[0].toFixed(3)+','+p[1].toFixed(3); }).join(' ');
+      });
+      var durl = drawCanvas.toDataURL('image/png');
+      drawRow.innerHTML = '<div class="draw-preview"><img class="thumb" src="'+durl+'" alt=""><button type="button" class="draw-redo" id="redoDraw">다시 그리기</button></div>';
+      document.getElementById('redoDraw').addEventListener('click', openDrawPad);
+    }, 'image/png');
+    closeDrawPad();
+  });
+  resetDrawPreview();
+
+  function showToast(msg, isErr){
+    toast.textContent=msg; toast.className='toast show'+(isErr?' err':'');
+  }
+
+  sheetForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var caption=capInput.value.trim();
+    if(curType==='text' && !caption){ showToast('글귀를 입력해 주세요.', true); return; }
+    if(curType==='drawing' && !curFile && !caption){ showToast('그림을 그리거나 짧은 문구를 남겨주세요.', true); return; }
+    if(curType!=='text' && curType!=='drawing' && !curFile && !caption){ showToast('파일이나 짧은 문구 중 하나는 남겨주세요.', true); return; }
+
+    submitBtn.disabled=true; submitBtn.textContent='보내는 중…';
+
+    (async function(){
+      try{
+        if(!db){
+          throw {code:'unavailable'};
+        }
+        var assetId=null, url=null;
+        if(curFile && curType!=='text'){
+          if(!assets) throw {code:'unavailable'};
+          var up = await assets.upload(curFile);
+          assetId = up.id; url = up.url;
+        }
+        var doc = {
+          type:curType, assetId:assetId, url:url, caption:caption, relation:curRel, shape:curShape,
+          approved:true, seed:false, createdAt:new Date().toISOString(),
+          authorId: viewerId || null
+        };
+        if(curType==='drawing' && curDrawStrokes) doc.strokes = curDrawStrokes;
+        await db.collection('submissions').add(doc);
+        showToast('고마워요. 지금 바로 함께 떠올라요 ♡');
+        capInput.value=''; curFile=null; fileInput.value=''; uploadLabel.textContent='파일 선택…'; uploadLabel.classList.remove('has');
+        curDrawStrokes=null; strokesRaw=[]; resetDrawPreview();
+        curShape='ornament';
+        Array.prototype.forEach.call(shapeChips.children,function(c){c.classList.toggle('on',c.dataset.shape==='ornament')});
+        setTimeout(closeSheet, 450);
+      } catch(err){
+        showToast('전송 중 문제가 생겼어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', true);
+      } finally {
+        submitBtn.disabled=false; submitBtn.textContent='띄우기';
+      }
+    })();
+  });
+
+  // ---------- design theme picker ----------
+  var themeEntry=document.getElementById('themeEntry'), themeScreen=document.getElementById('themeScreen');
+  var themeOpts=document.getElementById('themeOpts');
+
+  function applyTheme(t){
+    currentTheme = (t==='night'||t==='lantern'||t==='bubble'||t==='xmas') ? t : 'default';
+    if(currentTheme==='default') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', currentTheme);
+    try{ localStorage.setItem(THEME_KEY, currentTheme); }catch(e){}
+    rebuildGlowOrbs();
+    if(reduceMotion) requestAnimationFrame(glowTick); // the loop isn't self-running in this case
+    Array.prototype.forEach.call(themeOpts.children, function(b){
+      b.classList.toggle('on', b.dataset.theme===currentTheme);
+    });
+  }
+  applyTheme(currentTheme); // sync the picker UI to whatever loaded from localStorage
+
+  themeEntry.addEventListener('click', function(){ themeScreen.classList.add('show'); });
+  document.getElementById('themeClose').addEventListener('click', function(){ themeScreen.classList.remove('show'); });
+  themeScreen.addEventListener('click', function(e){ if(e.target===themeScreen) themeScreen.classList.remove('show'); });
+  themeOpts.addEventListener('click', function(e){
+    var btn=e.target.closest('.theme-opt'); if(!btn) return;
+    applyTheme(btn.dataset.theme);
+  });
+
+  // ---------- admin mode: behind a password, not tied to any Claude login ----------
+  var adminEntry=document.getElementById('adminEntry'), adminBadge=document.getElementById('adminBadge');
+  var adminScreen=document.getElementById('adminScreen'), closeAdminBtn=document.getElementById('closeAdmin');
+  var pendList=document.getElementById('pendList'), pendCount=document.getElementById('pendCount');
+  var liveList=document.getElementById('liveList');
+  var statLive=document.getElementById('statLive'), statPending=document.getElementById('statPending'), statTotal=document.getElementById('statTotal');
+  var lastPendCount=0;
+  var adminUnlocked=false;
+
+  var ADMIN_PIN="0207";
+  var ADMIN_UNLOCK_KEY="beonjim_admin_unlocked";
+  var pinScreen=document.getElementById('pinScreen'), pinBox=document.getElementById('pinBox');
+  var pinInput=document.getElementById('pinInput'), pinErr=document.getElementById('pinErr');
+
+  try{ adminUnlocked = sessionStorage.getItem(ADMIN_UNLOCK_KEY)==='1'; }catch(e){}
+
+  function openAdmin(){
+    renderLiveList(); updateStats();
+    adminScreen.classList.add('show');
+    if(db){
+      // no orderBy here on purpose — combining it with the where() above
+      // would need a Firestore composite index that doesn't exist yet;
+      // renderPending() sorts client-side instead
+      db.collection('submissions').where('approved','==',false).limit(50)
+        .get().then(function(snap){ renderPending(snap.docs); }).catch(function(){});
+    }
+  }
+  function closeAdminScreen(){ adminScreen.classList.remove('show'); }
+
+  function openPin(){
+    pinErr.classList.remove('show'); pinInput.value='';
+    pinScreen.classList.add('show');
+    setTimeout(function(){ pinInput.focus(); },60);
+  }
+  function closePin(){ pinScreen.classList.remove('show'); }
+  function tryPin(){
+    if(pinInput.value===ADMIN_PIN){
+      adminUnlocked=true;
+      try{ sessionStorage.setItem(ADMIN_UNLOCK_KEY,'1'); }catch(e){}
+      closePin();
+      openAdmin();
+    } else {
+      pinErr.classList.add('show');
+      pinBox.classList.remove('shake'); void pinBox.offsetWidth; pinBox.classList.add('shake');
+      pinInput.value=''; pinInput.focus();
+    }
+  }
+  adminEntry.addEventListener('click', function(){
+    if(adminUnlocked) openAdmin(); else openPin();
+  });
+  document.getElementById('pinSubmit').addEventListener('click', tryPin);
+  document.getElementById('pinCancel').addEventListener('click', closePin);
+  pinInput.addEventListener('keydown', function(e){ if(e.key==='Enter') tryPin(); });
+  pinScreen.addEventListener('click', function(e){ if(e.target===pinScreen) closePin(); });
+  closeAdminBtn.addEventListener('click', closeAdminScreen);
+
+  function updateStats(){
+    if(!adminUnlocked) return;
+    statLive.textContent = items.length;
+    var approvedReal = items.filter(function(x){ return !x.seed; }).length;
+    statPending.textContent = lastPendCount;
+    statTotal.textContent = approvedReal + lastPendCount;
+  }
+
+  function renderPending(docs){
+    if(!adminUnlocked) return;
+    docs = docs.slice().sort(function(a,b){ return (b.data().createdAt||'').localeCompare(a.data().createdAt||''); });
+    lastPendCount = docs.length;
+    pendCount.textContent = docs.length;
+    adminBadge.textContent = docs.length>0 ? docs.length : '';
+    if(docs.length===0){
+      pendList.innerHTML='<div class="admin-empty">대기 중인 제출물이 없어요.</div>';
+    } else {
+      pendList.innerHTML='';
+      docs.forEach(function(d){
+        var data=d.data();
+        var row=document.createElement('div'); row.className='admin-row';
+        var pendUrl = data.url || null;
+        var thumbHtml = data.type==='text' ? '글귀' : (pendUrl?('<img src="'+esc(pendUrl)+'">'):'미디어');
+        row.innerHTML =
+          '<div class="th">'+thumbHtml+'</div>'+
+          '<div class="info"><div class="tx">'+esc(data.caption||data.relation||'(무제)')+'</div><div class="meta">'+esc(data.relation||'')+'</div></div>'+
+          '<div class="ac"><button class="ok" title="다시 띄우기">다시 띄우기</button><button class="no" title="삭제">삭제</button></div>';
+        var ref = db.collection('submissions').doc(d.id);
+        var okBtn=row.querySelector('.ok'), noBtn=row.querySelector('.no');
+        okBtn.addEventListener('click', function(){
+          okBtn.disabled=true; noBtn.disabled=true; okBtn.textContent='승인 중…';
+          ref.update({approved:true}).catch(function(){
+            okBtn.disabled=false; noBtn.disabled=false; okBtn.textContent='다시 시도';
+          });
+        });
+        noBtn.addEventListener('click', function(){
+          okBtn.disabled=true; noBtn.disabled=true; noBtn.textContent='삭제 중…';
+          ref.delete().catch(function(){
+            okBtn.disabled=false; noBtn.disabled=false; noBtn.textContent='다시 시도';
+          });
+        });
+        pendList.appendChild(row);
+      });
+    }
+    updateStats();
+  }
+
+  function renderLiveList(){
+    if(!adminUnlocked) return;
+    if(items.length===0){
+      liveList.innerHTML='<div class="admin-empty">아직 떠 있는 마음이 없어요.</div>';
+      return;
+    }
+    liveList.innerHTML='';
+    items.forEach(function(it){
+      var row=document.createElement('div'); row.className='admin-row'+(it.seed?' is-seed':'');
+      var thumbHtml = it.type==='text' ? '글귀' : (it.url?('<img src="'+esc(it.url)+'">'):'미디어');
+      var metaTxt = (it.relation||'')+(it.seed?' · 예시(고정, 삭제 불가)':'');
+      row.innerHTML =
+        '<div class="th">'+thumbHtml+'</div>'+
+        '<div class="info"><div class="tx">'+esc(it.caption||it.relation||'(무제)')+'</div><div class="meta">'+esc(metaTxt)+'</div></div>'+
+        (it.seed ? '' : '<div class="ac"><button class="down" title="내리기">내리기</button><button class="no" title="삭제">삭제</button></div>');
+      if(!it.seed){
+        row.querySelector('.down').addEventListener('click', function(){
+          if(db) db.collection('submissions').doc(it.id).update({approved:false}).catch(function(){});
+        });
+        row.querySelector('.no').addEventListener('click', function(){
+          if(db) db.collection('submissions').doc(it.id).delete().catch(function(){});
+        });
+      }
+      liveList.appendChild(row);
+    });
+  }
+
+  function adminDelete(it){
+    if(!db || it.seed) return;
+    db.collection('submissions').doc(it.id).delete().catch(function(){});
+  }
+
+  // ---------- wire Firebase (Firestore + Storage) ----------
+  // no sign-in of any kind here on purpose — this build is meant to be
+  // opened by anyone, simultaneously, straight from a plain link. viewerId
+  // is just a stable per-browser random id (not an identity), persisted so
+  // "authorId" has something consistent to point at.
+  (function(){
+    try{
+      viewerId = localStorage.getItem('loveSiteViewerId');
+      if(!viewerId){
+        viewerId = 'v_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+        localStorage.setItem('loveSiteViewerId', viewerId);
+      }
+    } catch(e){ viewerId = null; }
+
+    try{ db = firebase.firestore(); } catch(e){ db=null; }
+    try{
+      var storageRef = firebase.storage();
+      assets = {
+        upload: function(blob){
+          var id = 'f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+          var ext = (blob.type && blob.type.split('/')[1]) || 'bin';
+          var ref = storageRef.ref().child('uploads/'+id+'.'+ext);
+          return ref.put(blob).then(function(snap){
+            return snap.ref.getDownloadURL().then(function(url){
+              return {id:id, url:url, sizeBytes:blob.size, contentType:blob.type};
+            });
+          });
+        }
+      };
+    } catch(e){ assets=null; }
+
+    if(adminUnlocked){ renderLiveList(); updateStats(); }
+
+    if(db){
+      try{
+        // no orderBy — see the note on the admin pending query above; the
+        // same composite-index requirement applies here, so sort client-side
+        unsubApproved = db.collection('submissions')
+          .where('approved','==',true)
+          .limit(200)
+          .onSnapshot(function(snap){
+            var changed=false;
+            snap.docChanges().forEach(function(ch){
+              var data=ch.doc.data(); if(!data) return;
+              var it = Object.assign({id:ch.doc.id}, data);
+              if(!it.bg) it.bg = GRADS[Math.floor(Math.random()*GRADS.length)];
+              if(ch.type==='added'){
+                if(!renderedIds[it.id]){ items.push(it); addToCanvas(it, true); changed=true; }
+              } else if(ch.type==='removed'){
+                removeFromCanvas(it.id); changed=true;
+              }
+            });
+            if(changed){
+              items.sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); });
+            }
+            if(adminUnlocked){ renderLiveList(); updateStats(); }
+          }, function(){ /* degrade silently */ });
+      } catch(e){}
+
+      try{
+        unsubPending = db.collection('submissions')
+          .where('approved','==',false)
+          .limit(50)
+          .onSnapshot(function(snap){ renderPending(snap.docs); }, function(){});
+      } catch(e){}
+    }
+  })();
+
+})();
+</script>
