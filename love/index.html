@@ -500,18 +500,31 @@
   }
   /* the ribbon cross on a gift box — the clip shape is a plain rounded
      square, so the "gift" read comes from this overlay instead */
-  html[data-theme="xmas"] .card.xshape-gift::before{
+  /* NOT shown on a drawn-shape gift (.card.xshape-gift:not(.drawn-shape)):
+     this ribbon is a nearly-opaque white cross filling the whole card, which
+     would blot out hand-drawn decoration sitting in that same cross-shaped
+     area. A non-drawn gift card has no decoration to cover, so it keeps it. */
+  html[data-theme="xmas"] .card.xshape-gift:not(.drawn-shape)::before{
     content:"";position:absolute;z-index:1;pointer-events:none;inset:0;
     background:
       linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)) center/14% 100% no-repeat,
       linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)) center/100% 14% no-repeat;
   }
-  /* candy-stripe sheen on the candy cane */
+  /* candy-stripe sheen on the candy cane — this one WAS the actual bug she
+     reported ("지팡이 모양 왜저래"): inset:0 filling the whole square card
+     used to get clipped down to just the cane silhouette by the CARD's own
+     clip-path, back when the card itself carried the shape. Now that
+     .card.drawn-shape resets clip-path:none (so .ink can spill into the
+     square's corners, see above), this stripe has nothing left to confine
+     it — so a drawn-shape cane needs its OWN clip-path reapplied here,
+     explicitly, same shape as .shapefill. A non-drawn cane still gets the
+     original behavior (inherits the card's own clip-path as before). */
   html[data-theme="xmas"] .card.xshape-cane::before{
     content:"";position:absolute;z-index:1;pointer-events:none;inset:0;
     background:repeating-linear-gradient(-45deg,rgba(255,255,255,.55) 0 10%,transparent 10% 20%);
     mix-blend-mode:overlay;
   }
+  html[data-theme="xmas"] .card.drawn-shape.xshape-cane::before{clip-path:url(#xmasCaneClip)}
   /* every shape clips corners much like the heart/circle shapes did, so
      keep content square, generously inset, and nudge the relation badge
      down toward the widest part of whichever silhouette is active */
