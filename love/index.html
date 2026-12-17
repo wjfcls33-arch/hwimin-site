@@ -256,6 +256,25 @@
     opacity:1;transform:scale(1) translateY(0);
     transition:transform .35s ease,box-shadow .35s ease,opacity .4s ease,border-radius 6s ease-in-out;
   }
+  /* a drawing with real ink floats AS the ink — no themed shape, no filled
+     background, just the strokes with a soft shadow for presence. This
+     overrides every theme's shape system below: the point is that whatever
+     the person actually drew (inside or past any shape guide they used)
+     is what shows, regardless of which design theme is active. */
+  .card.freeform{
+    background:transparent !important;border:none !important;box-shadow:none !important;
+    border-radius:0 !important;overflow:visible;aspect-ratio:4/5;height:auto;
+    transition:transform .35s ease,opacity .4s ease;
+  }
+  .card.freeform::before,.card.freeform::after{display:none !important}
+  .card.freeform .ink{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .card.freeform .ink svg{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.28))}
+  .card.freeform .seedmark{
+    position:absolute;top:2%;right:2%;font-family:"IBM Plex Mono",monospace;font-size:8px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .bubble:hover .card.freeform{transform:scale(1.06)}
+  .bubble.dragging .card.freeform{transform:scale(1.1)}
   /* a new post arrives oversized at the dead center, then wobbles down to its
      normal size like jelly settling. Driven entirely from JS via the Web
      Animations API (cardEl.animate(), see addToCanvas) rather than a CSS
@@ -693,10 +712,17 @@
     flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
     padding:20px clamp(16px,4vw,32px);
   }
+  .draw-canvas-wrap{position:relative;display:inline-block}
   #drawCanvas{
     width:min(78vw,340px);aspect-ratio:4/5;border-radius:18px;border:1px solid var(--line);
     background:var(--panel-2);box-shadow:var(--shadow);touch-action:none;cursor:crosshair;
+    display:block;
   }
+  /* a loose outline of the picked #shapeChips shape, shown OVER the canvas
+     so it's visible while drawing but never blocks or clips a stroke —
+     decorate inside or past it, whatever actually gets drawn is what floats
+     later (see .card.freeform) */
+  .draw-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .draw-tools{flex:none;padding:14px clamp(16px,3vw,32px) 26px;display:flex;flex-direction:column;gap:14px}
   .draw-row2{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .swatches{display:flex;gap:9px}
@@ -969,6 +995,25 @@
     html[data-theme="xmas"] .card{animation:none !important}
     .boat{animation:none !important}
   }
+
+  /* every themed shape system (star/lantern/heart/ornament) needs to get
+     out of the way for a freeform drawing card — same reasoning as the
+     base .card.freeform rule above, just re-asserted against each theme's
+     higher-specificity html[data-theme=...] .card selectors */
+  html[data-theme="night"] .card.freeform,
+  html[data-theme="lantern"] .card.freeform,
+  html[data-theme="bubble"] .card.freeform,
+  html[data-theme="xmas"] .card.freeform{
+    clip-path:none !important;animation:none !important;height:auto !important;
+    border-radius:0 !important;box-shadow:none !important;background:transparent !important;border:none !important;
+  }
+  html[data-theme="night"] .bubble:hover .card.freeform,html[data-theme="night"] .bubble.dragging .card.freeform,
+  html[data-theme="lantern"] .bubble:hover .card.freeform,html[data-theme="lantern"] .bubble.dragging .card.freeform,
+  html[data-theme="bubble"] .bubble:hover .card.freeform,html[data-theme="bubble"] .bubble.dragging .card.freeform,
+  html[data-theme="xmas"] .bubble:hover .card.freeform,html[data-theme="xmas"] .bubble.dragging .card.freeform{
+    filter:drop-shadow(0 16px 30px rgba(0,0,0,.4)) !important;
+  }
+
   /* ---------- mobile performance ----------
      a continuously-ANIMATED filter:drop-shadow() forces the browser to
      re-rasterize that element every single frame — no compositor fast path
@@ -1002,6 +1047,10 @@
        continuous per-frame repaint multiplied by however many cards are on
        screen — keep the organic blob shape, just stop it drifting */
     .card{ transition:transform .35s ease,box-shadow .35s ease,opacity .4s ease !important; }
+    html[data-theme="night"] .card.freeform,html[data-theme="lantern"] .card.freeform,
+    html[data-theme="bubble"] .card.freeform,html[data-theme="xmas"] .card.freeform{
+      filter:drop-shadow(0 12px 22px rgba(0,0,0,.35)) !important;
+    }
   }
 </style>
 
@@ -1210,7 +1259,12 @@
     <button class="ghostbtn" id="drawCancel">닫기</button>
   </div>
   <div class="draw-stage">
-    <canvas id="drawCanvas"></canvas>
+    <div class="draw-canvas-wrap">
+      <canvas id="drawCanvas"></canvas>
+      <svg id="drawGuide" class="draw-guide" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <path d="" fill="none" stroke="rgba(62,37,23,.32)" stroke-width="0.007" stroke-dasharray="0.018 0.014"/>
+      </svg>
+    </div>
   </div>
   <div class="draw-tools">
     <div class="draw-row2">
@@ -1585,16 +1639,22 @@
     card.style.borderRadius=randomBlob();
     card.style.setProperty('--tdelay', (-Math.random()*4).toFixed(2)+'s'); // desyncs the night/lantern twinkle-flicker
     card.classList.add('star-v'+(1+Math.floor(Math.random()*3))); // which sparkle silhouette, for the 밤하늘 theme
-    card.classList.add('xshape-'+(XMAS_SHAPES.indexOf(it.shape)>=0 ? it.shape : 'ornament')); // which ornament silhouette, for 크리스마스
     card.classList.add('xmas-c'+(1+Math.floor(Math.random()*4))); // which of the 4 bold colours, for 크리스마스
-    if(it.type==='text'){
-      var note=document.createElement('div'); note.className='note';
-      note.style.setProperty('--bg', it.bg||GRADS[0]);
-      var q=document.createElement('q'); q.textContent=it.caption; note.appendChild(q);
-      card.appendChild(note);
-      var cap=document.createElement('div'); cap.className='cap'; cap.textContent=it.relation||'';
-      card.appendChild(cap);
+
+    // a drawing with real stroke data floats as the ink itself — no shape
+    // clip, no background fill, so whatever was decorated inside AND
+    // outside the draw-pad's guide (see applyDrawShapeMask) is exactly
+    // what shows here. Everything else (text/photo/video) keeps the
+    // themed shape system (ornament/star/heart/etc via .xshape-*).
+    var isFreeform = it.type==='drawing' && it.strokes && it.strokes.length>0;
+    if(isFreeform){
+      card.classList.add('freeform');
+      var ink=document.createElement('div'); ink.className='ink';
+      ink.innerHTML=buildDrawingSVG(it);
+      card.appendChild(ink);
+      if(it.seed){ var sm2=document.createElement('span'); sm2.className='seedmark'; sm2.textContent='예시'; card.appendChild(sm2); }
     } else {
+      card.classList.add('xshape-'+(XMAS_SHAPES.indexOf(it.shape)>=0 ? it.shape : 'ornament')); // which ornament silhouette, for 크리스마스
       var ph=document.createElement('div'); ph.className='ph';
       ph.style.setProperty('--bg', it.bg||GRADS[0]);
       if(it.url){
@@ -1610,14 +1670,15 @@
       ph.appendChild(tag);
       if(it.seed){ var sm=document.createElement('span'); sm.className='seedmark'; sm.textContent='예시'; ph.appendChild(sm); }
       card.appendChild(ph);
-      // caption rides as its own speech bubble above the photo/video/drawing, not a footer bar
-      if(it.caption){
-        var sp=document.createElement('div'); sp.className='speech';
-        var rot=randIn(-6,6).toFixed(1), leftOff=randIn(-10,30).toFixed(0);
-        sp.style.cssText='transform:rotate('+rot+'deg);left:'+leftOff+'px';
-        sp.textContent=it.caption;
-        b.appendChild(sp);
-      }
+    }
+    // the caption ALWAYS rides as its own external speech bubble — never
+    // typeset inside the shape/ink itself, text or otherwise
+    if(it.caption){
+      var sp=document.createElement('div'); sp.className='speech';
+      var rot=randIn(-6,6).toFixed(1), leftOff=randIn(-10,30).toFixed(0);
+      sp.style.cssText='transform:rotate('+rot+'deg);left:'+leftOff+'px';
+      sp.textContent=it.caption;
+      b.appendChild(sp);
     }
     b.appendChild(card);
     b.addEventListener('click', function(){
@@ -1835,26 +1896,31 @@
   function runProcessReveal(it, cardEl, done){
     if(reduceMotion){ done(); return; }
     if(it.type==='text' && it.caption){
-      var note=cardEl.querySelector('.note'), q=note && note.querySelector('q');
-      if(!q){ done(); return; }
+      // text never renders inside the shape itself — type it into the
+      // external .speech bubble (a sibling of .card, always present once
+      // bubbleNode builds it) instead
+      var speech = cardEl.parentElement && cardEl.parentElement.querySelector('.speech');
+      if(!speech){ done(); return; }
       var full=it.caption, len=full.length;
       var totalMs=Math.max(500, Math.min(2200, len*22));
       var perChar=totalMs/Math.max(1,len);
+      var textNode=document.createTextNode('');
       var cursor=document.createElement('span');
       cursor.className='typecursor'; cursor.textContent='▌';
-      q.textContent=''; note.appendChild(cursor);
+      speech.textContent='';
+      speech.appendChild(textNode); speech.appendChild(cursor);
       var i=0;
       var timer=setInterval(function(){
-        i++; q.textContent=full.slice(0,i);
+        i++; textNode.data=full.slice(0,i);
         if(i>=len){ clearInterval(timer); cursor.remove(); setTimeout(done,260); }
       }, perChar);
     } else if(it.type==='drawing' && it.strokes && it.strokes.length){
-      var ph=cardEl.querySelector('.ph');
+      // the ink is already showing — bubbleNode put it there at creation
+      // (.card.freeform/.ink) and it self-plays its own stroke-reveal via
+      // the .strokeline CSS animation the instant it enters the DOM. Just
+      // hold the enlarged view for as long as that take.
       var replayMs=drawingReplayMs(it);
-      if(!ph || replayMs===0){ done(); return; }
-      var savedHTML=ph.innerHTML;
-      ph.innerHTML=buildDrawingSVG(it);
-      setTimeout(function(){ ph.innerHTML=savedHTML; done(); }, replayMs+300);
+      setTimeout(done, (replayMs||900)+300);
     } else {
       setTimeout(done, 650); // photo/video/strokeless drawing — just a brief beat
     }
@@ -1892,6 +1958,10 @@
     var revealDone=false;
     function afterReveal(){
       if(revealDone) return; revealDone=true;
+      // grow's fill:'forwards' is still pinning transform/opacity at its last
+      // frame — cancel it now that settle (below) is about to take over, so
+      // it can't reassert itself once settle (fill:'none') finishes
+      grow.cancel();
       var cleaned=false;
       function cleanup(){
         if(cleaned) return; cleaned=true;
@@ -1906,7 +1976,8 @@
         {transform:'scale(0.97,1.03)', offset:0.833},
         {opacity:1, transform:'scale(1,1)', offset:1}
       ], {duration:550, easing:'linear', fill:'none'});
-      settle.onfinish=cleanup; settle.oncancel=cleanup;
+      settle.onfinish=function(){ settle.cancel(); cleanup(); };
+      settle.oncancel=cleanup;
       setTimeout(cleanup, 800);
     }
   }
@@ -1935,6 +2006,12 @@
       var risen=false;
       function afterRise(){
         if(risen) return; risen=true;
+        // rise's fill:'forwards' would otherwise keep pinning left/top at
+        // center forever (a *finished* Element.animate() with fill:'forwards'
+        // overrides any later plain style.left/top assignment until
+        // explicitly cancelled) — cancel it now that we've locked the same
+        // position in via inline style right above
+        rise.cancel();
         node.style.left='50%'; node.style.top='50%';
         focusNeighborsOn(50, 50, node); // the spectacle is here at center, not wherever it ends up later
         playArrivalGrowAndReveal(it, cardEl, function(){
@@ -1946,6 +2023,13 @@
           function land(){
             if(landed) return; landed=true;
             node.style.left=targetX+'%'; node.style.top=targetY+'%';
+            // CRITICAL: without this cancel, settle's fill:'forwards' keeps
+            // overriding left/top forever, so floatTick's per-frame
+            // style.left/top writes never actually show — the card looks
+            // permanently frozen in place even though its floater physics
+            // are quietly updating underneath. This was the "새 글이 고정되서
+            // 안 움직여" bug.
+            settle.cancel();
             var floater=makeFloater(node, targetX, targetY);
             floaters.push(floater);
             node._floater=floater;
@@ -2242,18 +2326,25 @@
   document.getElementById('drawClear').addEventListener('click', function(){ strokesRaw=[]; redrawCanvas(); });
   document.getElementById('drawCancel').addEventListener('click', closeDrawPad);
 
-  // the draw pad shows the currently-picked #shapeChips shape as a live
-  // mask over the canvas, so decorating a shape (candy cane, stocking, ...)
-  // reads as drawing INSIDE that silhouette, like the reference video —
-  // purely a clip-path on the canvas element itself; the stroke data
-  // recorded underneath is unaffected, same fraction-of-canvas coordinates
-  // every other drawing already uses, so lightbox/story replay needs no change
-  var XMAS_SHAPE_CLIP = {
-    ornament:'url(#ornamentClip)', cane:'url(#xmasCaneClip)', sock:'url(#xmasSockClip)',
-    tree:'url(#xmasTreeClip)', snowman:'url(#xmasSnowmanClip)', face:'url(#xmasFaceClip)', gift:'url(#xmasGiftClip)'
+  // the draw pad shows the currently-picked #shapeChips shape as a loose
+  // GUIDE drawn over the canvas (not a clip) — decorate inside it, spill
+  // outside it, whatever. The card that actually floats later is shaped by
+  // the ink itself (.card.freeform in bubbleNode), not by this outline, so
+  // nothing here needs to constrain what gets drawn or recorded.
+  var XMAS_SHAPE_PATHS = {
+    ornament: "M0.46,0 L0.54,0 L0.54,0.06 C0.6,0.07 0.63,0.09 0.63,0.12 C0.63,0.16 0.58,0.19 0.5,0.19 C0.42,0.19 0.37,0.16 0.37,0.12 C0.37,0.09 0.4,0.07 0.46,0.06 Z M0.5,0.17 C0.721,0.17 0.9,0.355 0.9,0.58 C0.9,0.805 0.721,0.99 0.5,0.99 C0.279,0.99 0.1,0.805 0.1,0.58 C0.1,0.355 0.279,0.17 0.5,0.17 Z",
+    cane: "M0.38,1 L0.38,0.42 L0.58,0.42 L0.58,1 Z M0.58,0.08 C0.70,0.08 0.80,0.18 0.80,0.30 C0.80,0.42 0.70,0.52 0.58,0.52 C0.46,0.52 0.36,0.42 0.36,0.30 C0.36,0.18 0.46,0.08 0.58,0.08 Z",
+    sock: "M0.36,0.04 L0.58,0.04 L0.58,0.42 C0.58,0.48 0.64,0.50 0.70,0.50 L0.82,0.50 C0.90,0.50 0.92,0.58 0.92,0.64 L0.92,0.72 C0.92,0.84 0.82,0.90 0.68,0.90 L0.46,0.90 C0.36,0.90 0.32,0.82 0.32,0.72 L0.32,0.14 C0.32,0.08 0.34,0.04 0.36,0.04 Z",
+    tree: "M0.5,0.08 L0.68,0.35 L0.32,0.35 Z M0.5,0.32 L0.78,0.60 L0.22,0.60 Z M0.5,0.55 L0.90,0.86 L0.10,0.86 Z M0.44,0.86 L0.56,0.86 L0.56,0.98 L0.44,0.98 Z",
+    snowman: "M0.5,0.56 C0.6215,0.56 0.72,0.6585 0.72,0.78 C0.72,0.9015 0.6215,1.0 0.5,1.0 C0.3785,1.0 0.28,0.9015 0.28,0.78 C0.28,0.6585 0.3785,0.56 0.5,0.56 Z M0.5,0.29 C0.594,0.29 0.67,0.366 0.67,0.46 C0.67,0.554 0.594,0.63 0.5,0.63 C0.406,0.63 0.33,0.554 0.33,0.46 C0.33,0.366 0.406,0.29 0.5,0.29 Z M0.5,0.07 C0.572,0.07 0.63,0.128 0.63,0.20 C0.63,0.272 0.572,0.33 0.5,0.33 C0.428,0.33 0.37,0.272 0.37,0.20 C0.37,0.128 0.428,0.07 0.5,0.07 Z",
+    face: "M0.24,0.08 L0.76,0.08 C0.85,0.08 0.92,0.15 0.92,0.24 L0.92,0.76 C0.92,0.85 0.85,0.92 0.76,0.92 L0.24,0.92 C0.15,0.92 0.08,0.85 0.08,0.76 L0.08,0.24 C0.08,0.15 0.15,0.08 0.24,0.08 Z",
+    gift: "M0.14,0.06 L0.86,0.06 C0.906,0.06 0.94,0.094 0.94,0.14 L0.94,0.86 C0.94,0.906 0.906,0.94 0.86,0.94 L0.14,0.94 C0.094,0.94 0.06,0.906 0.06,0.86 L0.06,0.14 C0.06,0.094 0.094,0.06 0.14,0.06 Z"
   };
   function applyDrawShapeMask(){
-    drawCanvas.style.clipPath = XMAS_SHAPE_CLIP[curShape] || XMAS_SHAPE_CLIP.ornament;
+    var guide=document.getElementById('drawGuide');
+    if(!guide) return;
+    var p=guide.querySelector('path');
+    if(p) p.setAttribute('d', XMAS_SHAPE_PATHS[curShape] || XMAS_SHAPE_PATHS.ornament);
   }
 
   function openDrawPad(){
