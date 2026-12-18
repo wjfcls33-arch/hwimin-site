@@ -1080,7 +1080,8 @@
     .seg button{padding:6px 10px;font-size:var(--fs-sm)}
     .cta{order:3;margin-left:0;padding:7px 12px;font-size:var(--fs-sm);gap:5px}
     .theme-entry{order:4;margin-left:auto;padding:7px 10px;font-size:var(--fs-2xs)}
-    .admin-entry{order:5;padding:7px 10px;font-size:var(--fs-2xs)}
+    #fullscreenEntry{order:5;margin-left:0}
+    .admin-entry{order:6;padding:7px 10px;font-size:var(--fs-2xs)}
   }
   @media (prefers-reduced-motion:reduce){
     .card{transition:box-shadow .2s ease !important}
@@ -1224,6 +1225,10 @@
     <button id="tabStory" role="tab" aria-selected="false">이야기로</button>
   </div>
   <button class="theme-entry" id="themeEntry" title="디자인 테마">테마</button>
+  <!-- hidden by default; JS only reveals it when the Fullscreen API is actually
+       available (iOS Safari has none for arbitrary elements), so there's never
+       a dead button for a device that can't act on it -->
+  <button class="theme-entry" id="fullscreenEntry" title="전체화면으로 보기" style="display:none">전체화면</button>
   <button class="admin-entry" id="adminEntry"><span>관리자 모드</span><span class="badge" id="adminBadge"></span></button>
   <button class="cta" id="openSubmit"><span class="dot"></span>마음 띄우기</button>
 </header>
@@ -2563,6 +2568,33 @@
     var btn=e.target.closest('.theme-opt'); if(!btn) return;
     applyTheme(btn.dataset.theme);
   });
+
+  // ---------- fullscreen toggle (for showing the gallery on a venue screen/tablet) ----------
+  (function(){
+    var fsBtn=document.getElementById('fullscreenEntry');
+    function fsEnabled(){ return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }
+    function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+    function fsRequest(el){
+      if(el.requestFullscreen) return el.requestFullscreen();
+      if(el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+      return Promise.reject();
+    }
+    function fsExit(){
+      if(document.exitFullscreen) return document.exitFullscreen();
+      if(document.webkitExitFullscreen) return document.webkitExitFullscreen();
+      return Promise.reject();
+    }
+    if(!fsEnabled()) return; // e.g. iOS Safari — leave the button hidden, nothing to wire up
+    fsBtn.style.display='';
+    function updateFsBtn(){ fsBtn.textContent = fsElement() ? '화면 복귀' : '전체화면'; }
+    fsBtn.addEventListener('click', function(){
+      if(fsElement()) fsExit().catch(function(){});
+      else fsRequest(document.documentElement).catch(function(){});
+    });
+    document.addEventListener('fullscreenchange', updateFsBtn);
+    document.addEventListener('webkitfullscreenchange', updateFsBtn);
+    updateFsBtn();
+  })();
 
   // ---------- admin mode: behind a password, not tied to any Claude login ----------
   var adminEntry=document.getElementById('adminEntry'), adminBadge=document.getElementById('adminBadge');
