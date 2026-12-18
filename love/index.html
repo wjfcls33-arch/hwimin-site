@@ -1758,13 +1758,10 @@
           ph.appendChild(img);
         }
       }
-      // relation picker was removed from the submit form — only old items
-      // (recorded before that) still carry it.relation, so only show the
-      // badge when there's actually something to show, not an empty pill
-      if(it.relation){
-        var tag=document.createElement('span'); tag.className='tag'; tag.textContent=it.relation;
-        ph.appendChild(tag);
-      }
+      // relation picker was removed from the submit form, and the relation
+      // badge is no longer shown anywhere on screen either (even for old
+      // items that still carry it.relation in their stored doc) — she asked
+      // for the 가족/연인/etc. display gone entirely, not just for new posts
       if(it.seed){ var sm=document.createElement('span'); sm.className='seedmark'; sm.textContent='예시'; ph.appendChild(sm); }
       card.appendChild(ph);
       // only the 말풍선 theme shows this — hidden everywhere else (see
@@ -2234,7 +2231,7 @@
       '<button class="closeX" id="lbClose" aria-label="닫기">✕</button>'+
       mediaHtml+
       '<div class="meta">'+
-        '<div class="row">'+(it.relation?'<span class="relchip">'+esc(it.relation)+'</span>':'')+'<span class="when">'+esc((it.createdAt||'').slice(0,10))+(it.seed?' · 예시 콘텐츠':'')+'</span></div>'+
+        '<div class="row"><span class="when">'+esc((it.createdAt||'').slice(0,10))+(it.seed?' · 예시 콘텐츠':'')+'</span></div>'+
         capLine+
         adminHtml+
       '</div>';
@@ -2274,8 +2271,7 @@
         inner='<div class="frame" style="--bg:'+esc(it.bg||GRADS[0])+'"></div>';
       }
       var cap = it.type!=='text' ? '<div class="cap">'+esc(it.caption||'')+'</div>' : '';
-      var relParts=[]; if(it.relation) relParts.push(it.relation); if(it.seed) relParts.push('예시');
-      var relHtml = relParts.length ? '<div class="relchip2">'+esc(relParts.join(' · '))+'</div>' : '';
+      var relHtml = it.seed ? '<div class="relchip2">예시</div>' : '';
       sl.innerHTML = inner + cap + relHtml;
       storySlides.appendChild(sl);
     });
@@ -2649,7 +2645,7 @@
         var thumbHtml = data.type==='text' ? '글귀' : (pendUrl?('<img src="'+esc(pendUrl)+'">'):'미디어');
         row.innerHTML =
           '<div class="th">'+thumbHtml+'</div>'+
-          '<div class="info"><div class="tx">'+esc(data.caption||data.relation||'(무제)')+'</div><div class="meta">'+esc(data.relation||'')+'</div></div>'+
+          '<div class="info"><div class="tx">'+esc(data.caption||'(무제)')+'</div><div class="meta"></div></div>'+
           '<div class="ac"><button class="ok" title="다시 띄우기">다시 띄우기</button><button class="no" title="삭제">삭제</button></div>';
         var ref = db.collection('submissions').doc(d.id);
         var okBtn=row.querySelector('.ok'), noBtn=row.querySelector('.no');
@@ -2681,10 +2677,10 @@
     items.forEach(function(it){
       var row=document.createElement('div'); row.className='admin-row'+(it.seed?' is-seed':'');
       var thumbHtml = it.type==='text' ? '글귀' : (it.url?('<img src="'+esc(it.url)+'">'):'미디어');
-      var metaTxt = (it.relation||'')+(it.seed?' · 예시(고정, 삭제 불가)':'');
+      var metaTxt = it.seed ? '예시(고정, 삭제 불가)' : '';
       row.innerHTML =
         '<div class="th">'+thumbHtml+'</div>'+
-        '<div class="info"><div class="tx">'+esc(it.caption||it.relation||'(무제)')+'</div><div class="meta">'+esc(metaTxt)+'</div></div>'+
+        '<div class="info"><div class="tx">'+esc(it.caption||'(무제)')+'</div><div class="meta">'+esc(metaTxt)+'</div></div>'+
         (it.seed ? '' : '<div class="ac"><button class="down" title="내리기">내리기</button><button class="no" title="삭제">삭제</button></div>');
       if(!it.seed){
         row.querySelector('.down').addEventListener('click', function(){
