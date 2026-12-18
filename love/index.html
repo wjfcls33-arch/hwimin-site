@@ -1,4 +1,14 @@
 <title>그럼에도 불구하고, [ ]</title>
+<meta charset="UTF-8">
+<!-- the Claude Artifact platform auto-injects this for that build, but this
+     public GitHub Pages file is served as plain raw HTML with none of that
+     wrapping — without it, mobile browsers render the page at a desktop-
+     width viewport (~980px) and shrink the WHOLE thing down to fit the
+     screen, which is what made everything look tiny/unusably small on a
+     phone (text, buttons, the submit sheet, all of it) instead of actually
+     laying out at the phone's real width the way the CSS @media(max-width)
+     rules already assume it will -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,300;1,9..144,500&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -2792,21 +2802,35 @@
       try{
         // no orderBy — see the note on the admin pending query above; the
         // same composite-index requirement applies here, so sort client-side
+        //
+        // onSnapshot's FIRST callback reports every already-existing document
+        // as type 'added', same as a brand new one — without this flag, every
+        // post ever made would replay the center-spawn rise/grow/reveal
+        // animation on every single page load, which is what made opening a
+        // new window look like everything was "piled up in the middle"
+        // instead of already spread across the canvas. Only treat an 'added'
+        // change as a genuine new arrival (animateIn=true) once the FIRST
+        // snapshot has been processed — items already on the server before
+        // this load just appear straight at their resting slot, exactly like
+        // seed items already do via addToCanvas(it,false) above.
+        var firstApprovedSnapshot = true;
         unsubApproved = db.collection('submissions')
           .where('approved','==',true)
           .limit(200)
           .onSnapshot(function(snap){
+            var isFirst = firstApprovedSnapshot;
             var changed=false;
             snap.docChanges().forEach(function(ch){
               var data=ch.doc.data(); if(!data) return;
               var it = Object.assign({id:ch.doc.id}, data);
               if(!it.bg) it.bg = GRADS[Math.floor(Math.random()*GRADS.length)];
               if(ch.type==='added'){
-                if(!renderedIds[it.id]){ items.push(it); addToCanvas(it, true); changed=true; }
+                if(!renderedIds[it.id]){ items.push(it); addToCanvas(it, !isFirst); changed=true; }
               } else if(ch.type==='removed'){
                 removeFromCanvas(it.id); changed=true;
               }
             });
+            firstApprovedSnapshot = false;
             if(changed){
               items.sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); });
             }
