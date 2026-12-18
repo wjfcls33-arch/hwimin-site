@@ -1332,18 +1332,6 @@
       <textarea id="capInput" maxlength="220" placeholder="그 사람, 그 순간을 떠올리게 하는 한마디를 적어주세요."></textarea>
     </div>
 
-    <div class="field">
-      <label>누구를 향한 사랑인가요</label>
-      <div class="chips" id="relChips">
-        <button type="button" class="chip on" data-rel="가족">가족</button>
-        <button type="button" class="chip" data-rel="연인">연인</button>
-        <button type="button" class="chip" data-rel="친구">친구</button>
-        <button type="button" class="chip" data-rel="반려동물">반려동물</button>
-        <button type="button" class="chip" data-rel="나 자신">나 자신</button>
-        <button type="button" class="chip" data-rel="기타">기타</button>
-      </div>
-    </div>
-
     <button class="submit-btn" id="submitBtn" type="submit">띄우기</button>
     <div class="toast" id="toast"></div>
   </form>
@@ -1770,8 +1758,13 @@
           ph.appendChild(img);
         }
       }
-      var tag=document.createElement('span'); tag.className='tag'; tag.textContent=it.relation||'';
-      ph.appendChild(tag);
+      // relation picker was removed from the submit form — only old items
+      // (recorded before that) still carry it.relation, so only show the
+      // badge when there's actually something to show, not an empty pill
+      if(it.relation){
+        var tag=document.createElement('span'); tag.className='tag'; tag.textContent=it.relation;
+        ph.appendChild(tag);
+      }
       if(it.seed){ var sm=document.createElement('span'); sm.className='seedmark'; sm.textContent='예시'; ph.appendChild(sm); }
       card.appendChild(ph);
       // only the 말풍선 theme shows this — hidden everywhere else (see
@@ -2241,7 +2234,7 @@
       '<button class="closeX" id="lbClose" aria-label="닫기">✕</button>'+
       mediaHtml+
       '<div class="meta">'+
-        '<div class="row"><span class="relchip">'+esc(it.relation||'')+'</span><span class="when">'+esc((it.createdAt||'').slice(0,10))+(it.seed?' · 예시 콘텐츠':'')+'</span></div>'+
+        '<div class="row">'+(it.relation?'<span class="relchip">'+esc(it.relation)+'</span>':'')+'<span class="when">'+esc((it.createdAt||'').slice(0,10))+(it.seed?' · 예시 콘텐츠':'')+'</span></div>'+
         capLine+
         adminHtml+
       '</div>';
@@ -2281,7 +2274,9 @@
         inner='<div class="frame" style="--bg:'+esc(it.bg||GRADS[0])+'"></div>';
       }
       var cap = it.type!=='text' ? '<div class="cap">'+esc(it.caption||'')+'</div>' : '';
-      sl.innerHTML = inner + cap + '<div class="relchip2">'+esc(it.relation||'')+(it.seed?' · 예시':'')+'</div>';
+      var relParts=[]; if(it.relation) relParts.push(it.relation); if(it.seed) relParts.push('예시');
+      var relHtml = relParts.length ? '<div class="relchip2">'+esc(relParts.join(' · '))+'</div>' : '';
+      sl.innerHTML = inner + cap + relHtml;
       storySlides.appendChild(sl);
     });
   }
@@ -2329,11 +2324,11 @@
 
   // ---------- submit sheet ----------
   var openSubmitBtn=document.getElementById('openSubmit'), sheetVeil=document.getElementById('sheetVeil'), sheetForm=document.getElementById('sheetForm');
-  var typeChips=document.getElementById('typeChips'), relChips=document.getElementById('relChips'), shapeChips=document.getElementById('shapeChips');
+  var typeChips=document.getElementById('typeChips'), shapeChips=document.getElementById('shapeChips');
   var fileField=document.getElementById('fileField'), fileInput=document.getElementById('fileInput'), uploadLabel=document.getElementById('uploadLabel');
   var drawField=document.getElementById('drawField'), drawRow=document.getElementById('drawRow');
   var capInput=document.getElementById('capInput'), capLabel=document.getElementById('capLabel'), submitBtn=document.getElementById('submitBtn'), toast=document.getElementById('toast');
-  var curType='drawing', curRel='가족', curShape='ornament', curFile=null, curDrawStrokes=null;
+  var curType='drawing', curShape='ornament', curFile=null, curDrawStrokes=null;
 
   function resetDrawPreview(){
     drawRow.innerHTML = '<button type="button" class="upload-btn" id="openDrawPad">화면에 그리기…</button>';
@@ -2356,11 +2351,6 @@
     capLabel.textContent = isText ? '글귀 (필수)' : '문구 · 짧은 설명';
     curFile=null; fileInput.value=''; uploadLabel.textContent='파일 선택…'; uploadLabel.classList.remove('has');
     curDrawStrokes=null; resetDrawPreview();
-  });
-  relChips.addEventListener('click', function(e){
-    var btn=e.target.closest('.chip'); if(!btn) return;
-    curRel=btn.dataset.rel;
-    Array.prototype.forEach.call(relChips.children,function(c){c.classList.toggle('on',c===btn)});
   });
   shapeChips.addEventListener('click', function(e){
     var btn=e.target.closest('.chip'); if(!btn) return;
@@ -2529,7 +2519,7 @@
           assetId = up.id; url = up.url;
         }
         var doc = {
-          type:curType, assetId:assetId, url:url, caption:caption, relation:curRel, shape:curShape,
+          type:curType, assetId:assetId, url:url, caption:caption, shape:curShape,
           approved:true, seed:false, createdAt:new Date().toISOString(),
           authorId: viewerId || null
         };
