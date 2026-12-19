@@ -1097,6 +1097,10 @@
     .theme-entry{order:4;margin-left:auto;padding:7px 10px;font-size:var(--fs-2xs)}
     #fullscreenEntry{order:5;margin-left:0}
     .admin-entry{order:6;padding:7px 10px;font-size:var(--fs-2xs)}
+    /* someone already on a phone is already on the page — scanning a QR to
+       open the very thing they're looking at is pointless, so hide it here
+       (it's still shown on a venue tablet/desktop display for others to scan) */
+    .qr-panel{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     .card{transition:box-shadow .2s ease !important}
