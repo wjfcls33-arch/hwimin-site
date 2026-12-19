@@ -1501,11 +1501,20 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- design theme: picked once, remembered per browser ----------
+  // 크리스마스 is now the default for anyone who hasn't explicitly chosen a
+  // theme on THIS browser/device — theme choice lives in localStorage, which
+  // is per-browser, so someone who switched themes on one phone would still
+  // see the OLD default (기본) on a different phone/browser that never made
+  // a choice; defaulting to 'xmas' instead of 'default' here means everyone
+  // sees the Christmas theme unless they deliberately pick something else
+  // (including deliberately picking 기본 itself, which IS still respected —
+  // that's the 'default' case explicitly saved below, distinct from never
+  // having chosen anything at all)
   var THEME_KEY='beonjim_theme';
-  var currentTheme='default';
+  var currentTheme='xmas';
   try{
     var savedTheme=localStorage.getItem(THEME_KEY);
-    if(savedTheme==='bubble' || savedTheme==='xmas' || savedTheme==='speech') currentTheme=savedTheme;
+    if(savedTheme==='bubble' || savedTheme==='xmas' || savedTheme==='speech' || savedTheme==='default') currentTheme=savedTheme;
   } catch(e){}
   if(currentTheme!=='default') document.documentElement.setAttribute('data-theme', currentTheme);
 
@@ -1886,6 +1895,22 @@
   // frame, not skipped ones) keeps the drift speed itself unchanged.
   var FLOAT_SKIP = window.innerWidth <= 640 ? 2 : 1;
   var floatFrameCount = 0;
+  var qrPanelEl = document.getElementById('qrPanel');
+  // keeps floating cards from drifting over the QR code (it's there for
+  // someone ELSE to scan off a venue display, so it needs to stay legible,
+  // not buried under a card that happened to wander past) — returns null on
+  // mobile, where .qr-panel is display:none and getBoundingClientRect comes
+  // back all-zero, so this naturally becomes a no-op there
+  function qrExclusionZone(){
+    if(!qrPanelEl) return null;
+    var qr=qrPanelEl.getBoundingClientRect(), cv=canvas.getBoundingClientRect();
+    if(qr.width===0 || cv.width===0) return null;
+    var pad=70; // rough card-half-width clearance so cards visibly steer AROUND it, not just graze the edge
+    return {
+      minX:(qr.left-cv.left-pad)/cv.width*100, maxX:(qr.right-cv.left+pad)/cv.width*100,
+      minY:(qr.top-cv.top-pad)/cv.height*100, maxY:(qr.bottom-cv.top+pad)/cv.height*100
+    };
+  }
   function floatTick(now){
     floatFrameCount++;
     if(!reduceMotion && (floatFrameCount % FLOAT_SKIP === 0)){
@@ -1893,6 +1918,7 @@
       floatTick._last = now;
       var ease = 1 - Math.pow(0.001, dt);
       var minX=4, maxX=96, minY=6, maxY=94;
+      var qz = qrExclusionZone();
       floaters.forEach(function(f){
         if(f.dragging) return;
         if(now < f.focusUntil){
@@ -1916,6 +1942,20 @@
         if(f.x>maxX){ f.x=maxX; f.vx=-Math.abs(f.vx); f.tvx=-Math.abs(f.tvx); }
         if(f.y<minY){ f.y=minY; f.vy=Math.abs(f.vy); f.tvy=Math.abs(f.tvy); }
         if(f.y>maxY){ f.y=maxY; f.vy=-Math.abs(f.vy); f.tvy=-Math.abs(f.tvy); }
+        // same soft-bounce idea as the viewport edges just above, but for an
+        // interior rectangle — whichever edge of the QR zone is nearest gets
+        // treated as the wall this floater just hit. Checked every frame
+        // (not just on crossing in), so a card that happens to already be
+        // inside when it joins the floaters array gets pushed out just as
+        // reliably as one that wanders in later.
+        if(qz && f.x>qz.minX && f.x<qz.maxX && f.y>qz.minY && f.y<qz.maxY){
+          var dL=f.x-qz.minX, dR=qz.maxX-f.x, dT=f.y-qz.minY, dB=qz.maxY-f.y;
+          var dMin=Math.min(dL,dR,dT,dB);
+          if(dMin===dL){ f.x=qz.minX; f.vx=-Math.abs(f.vx||0.2); f.tvx=-Math.abs(f.tvx||0.2); }
+          else if(dMin===dR){ f.x=qz.maxX; f.vx=Math.abs(f.vx||0.2); f.tvx=Math.abs(f.tvx||0.2); }
+          else if(dMin===dT){ f.y=qz.minY; f.vy=-Math.abs(f.vy||0.2); f.tvy=-Math.abs(f.tvy||0.2); }
+          else { f.y=qz.maxY; f.vy=Math.abs(f.vy||0.2); f.tvy=Math.abs(f.tvy||0.2); }
+        }
         f.rot += f.rotV*dt*8;
         if(f.rot>4||f.rot<-4) f.rotV=-f.rotV;
         f.el.style.left=f.x.toFixed(2)+'%';
