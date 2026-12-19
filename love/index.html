@@ -1905,7 +1905,12 @@
     if(!qrPanelEl) return null;
     var qr=qrPanelEl.getBoundingClientRect(), cv=canvas.getBoundingClientRect();
     if(qr.width===0 || cv.width===0) return null;
-    var pad=70; // rough card-half-width clearance so cards visibly steer AROUND it, not just graze the edge
+    // the biggest card tier across every theme (비눗방울 sz-l) is ~194px
+    // wide, so a half-width clearance needs ~100px on its own before even
+    // leaving room to visibly steer around rather than just grazing the
+    // edge — 70px (the original guess) wasn't enough and cards kept
+    // clipping the panel
+    var pad=130;
     return {
       minX:(qr.left-cv.left-pad)/cv.width*100, maxX:(qr.right-cv.left+pad)/cv.width*100,
       minY:(qr.top-cv.top-pad)/cv.height*100, maxY:(qr.bottom-cv.top+pad)/cv.height*100
@@ -2660,11 +2665,27 @@
   var themeEntry=document.getElementById('themeEntry'), themeScreen=document.getElementById('themeScreen');
   var themeOpts=document.getElementById('themeOpts');
 
+  // the page background was CSS-only — body{background:var(--page-bg)},
+  // with --page-bg redefined per html[data-theme=...] — which some phones
+  // rendered correctly and some didn't (reported: Android showed the right
+  // color, iPhone stayed on the default beige even with xmas active and the
+  // attribute correctly set). Rather than chase exactly which engine quirk
+  // that is, set it directly from JS too, as a bulletproof second layer —
+  // an inline style always wins regardless of how any browser's cascade/
+  // custom-property/transition handling behaves, so this can't silently
+  // fail the way the CSS-only version apparently did on some devices.
+  var PAGE_BG = {
+    default:'#FBF3E5',
+    bubble:'linear-gradient(180deg,#060A16 0%,#0A1428 55%,#0C1C30 100%)',
+    xmas:'#000000',
+    speech:'linear-gradient(180deg,#EEF2F7 0%,#E3E9F1 55%,#D7E0ED 100%)'
+  };
   function applyTheme(t){
     currentTheme = (t==='bubble'||t==='xmas'||t==='speech') ? t : 'default';
     if(currentTheme==='default') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', currentTheme);
     try{ localStorage.setItem(THEME_KEY, currentTheme); }catch(e){}
+    document.body.style.background = PAGE_BG[currentTheme] || PAGE_BG.default;
     rebuildGlowOrbs();
     if(reduceMotion) requestAnimationFrame(glowTick); // the loop isn't self-running in this case
     Array.prototype.forEach.call(themeOpts.children, function(b){
